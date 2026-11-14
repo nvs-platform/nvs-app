@@ -65,7 +65,11 @@ const DoneScreen = () => {
         accessibilityElementsHidden={!buttonReady}
         importantForAccessibility={buttonReady ? 'auto' : 'no-hide-descendants'}
       >
-        <Link href="/calendar" dismissTo asChild>
+        <Link
+          href={{ pathname: '/calendar', params: { justExercised: 'true' } }}
+          dismissTo
+          asChild
+        >
           <ThemedButton title="Hotovo" style={styles.button} />
         </Link>
       </Animated.View>

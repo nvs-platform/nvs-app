@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react'
 import { Calendar } from 'react-native-calendars'
 import { format, parseISO } from 'date-fns'
 import { cs } from 'date-fns/locale'
-import { useFocusEffect } from 'expo-router'
+import { useFocusEffect, useLocalSearchParams, router } from 'expo-router'
 
 //themed components
 import ThemedView from '../../components/ThemedView'
@@ -30,12 +30,18 @@ const CalendarScreen = () => {
     setExercisedDates(dates)
   }
 
+  // ?justExercised=true — sent by „Hotovo": select today so notes can be added right away
+  const { justExercised } = useLocalSearchParams()
+
   useFocusEffect(
     useCallback(() => {
       loadRecords()
-      // The tab stays mounted, so select today again every time it opens
-      setSelectedDate(format(new Date(), 'yyyy-MM-dd'))
-    }, []),
+      if (justExercised === 'true') {
+        setSelectedDate(format(new Date(), 'yyyy-MM-dd'))
+        // Remove the param, so switching tabs later doesn't reselect today
+        router.setParams({ justExercised: undefined })
+      }
+    }, [justExercised]),
   )
 
   const selectedLabel =
