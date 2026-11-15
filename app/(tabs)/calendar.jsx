@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react'
 import { Calendar } from 'react-native-calendars'
 import { format, parseISO } from 'date-fns'
 import { cs } from 'date-fns/locale'
-import { useFocusEffect, useLocalSearchParams, router } from 'expo-router'
+import { useFocusEffect } from 'expo-router'
 
 //themed components
 import ThemedView from '../../components/ThemedView'
@@ -30,18 +30,17 @@ const CalendarScreen = () => {
     setExercisedDates(dates)
   }
 
-  // ?justExercised=true — sent by „Hotovo": select today so notes can be added right away
-  const { justExercised } = useLocalSearchParams()
+  // Which month the calendar shows: the arrows change it, opening the tab sets it back to today
+  const [shownMonth, setShownMonth] = useState('')
 
+  // The tab stays mounted, so every time it opens: today selected and shown
   useFocusEffect(
     useCallback(() => {
       loadRecords()
-      if (justExercised === 'true') {
-        setSelectedDate(format(new Date(), 'yyyy-MM-dd'))
-        // Remove the param, so switching tabs later doesn't reselect today
-        router.setParams({ justExercised: undefined })
-      }
-    }, [justExercised]),
+      const today = format(new Date(), 'yyyy-MM-dd')
+      setSelectedDate(today)
+      setShownMonth(today)
+    }, []),
   )
 
   const selectedLabel =
@@ -66,6 +65,8 @@ const CalendarScreen = () => {
       <ScrollView contentContainerStyle={styles.container}>
         <Spacer height={24} />
         <Calendar
+          initialDate={shownMonth}
+          onMonthChange={(month) => setShownMonth(month.dateString)}
           firstDay={1}
           markingType="custom"
           onDayPress={(day) => setSelectedDate(day.dateString)}
