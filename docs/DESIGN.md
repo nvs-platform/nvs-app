@@ -165,6 +165,8 @@ the back arrow on detail screens, and the headerless exercise player.
   small grab handle at the top, the question as the title (`headlineMd`), an optional
   one-line hint in `bodySm`, the content, and at the bottom the full-width primary button
   with a plain „Zrušit" text button under it (at least 48 px tall). Agreed 2026-11-09.
+  Exception: the notes panel saves itself and has a close cross instead (see
+  „Notes panel").
   Built with `BottomSheet` from `@expo/ui/community/bottom-sheet`: a native sheet with
   the system grab handle, a dimmed background, pull-down, tap-outside and back-button
   dismiss; the sheet is as tall as its content and keeps the bottom safe-area inset.
@@ -184,18 +186,122 @@ the back arrow on detail screens, and the headerless exercise player.
   phone. No line with the chosen day under the calendar (dropped 2026-11-09: the blue
   circle already shows it). Then „Uložit záznam" (disabled when no day is free) and
   „Zrušit".
-- **Note card** (`components/NoteCard.jsx`, used in „Poznámky" and „Kalendář"): card fill,
-  32 px radius, a 1 px `textAlt` border (darker than hairline on purpose, so the notes
-  stand out from the white page), title on the left and an outline pencil on the right,
-  then the text. The whole card is tappable; the pencil is only a visual hint.
+- **Notes list** („Poznámky", agreed 2026-11-14): the page title „Na konzultaci" and the
+  line under it scroll with the cards (not fixed, 2026-11-15), so with the keyboard
+  open the cards get the room. One card per label, `greySurface` fill,
+  no border, 20 px radius, on the white page. Card title in bold 16 px with a
+  `ChevronUp` / `ChevronDown` on the right; the whole title is tappable and collapses the
+  card. Note rows have no dividing lines: a 20 px round checkbox (`hitSlop` so the touch
+  area is at least 44 px), the text at 15 px (never smaller), the whole text with no
+  line limit (no „…", changed 2026-11-14), 10 px above and below each row so notes are
+  20 px apart (changed from 8 + 8 on 2026-11-15: the 44 px touch areas of the checkbox
+  and the bin overlapped the next row; never a divider line), then a
+  small `Trash2` (18 px, `textAlt`, `hitSlop` for 44 px) on the right edge, as far from
+  the checkbox as possible. A ticked note is crossed out in `secondary`, its checkbox is
+  the quiet sage check (see „Checkbox and radio"), and its text can't be edited (the
+  bin still works). No date in the
+  row. Editing works as in the notes panel (changed 2026-11-14): the edited row turns
+  into a field (background color, 1 px `textAlt` border, full text, no bin). No ⋮ menu.
+  **Every label has a card, also an empty one** (2026-11-14). **Add button** (changed
+  later the same day, replaces a „+ Přidat poznámku" text row): only the apricot circle,
+  36 px `pinkSurface` with a 1.5 px `tertiary` border (so it doesn't fade into the grey
+  card, 2026-11-15) and a 20 px `Plus` in `tertiaryStrong`, at the bottom right of the
+  card under the notes (`hitSlop` for 44 px, accessibility label „Přidat poznámku:
+  <label>"). Tapped, the field grows out of it to the left and **the plus stays in the
+  same spot**, now as the button that adds the note, so the finger doesn't move. The
+  field is the panel's one: a pill, at least 48 px tall, background color, 1 px
+  `fieldBorder` border (`secondary` while it has the cursor), placeholder „Napište poznámku…". **Grow
+  animation** (added 2026-11-15, `grow` prop of `components/NoteField.jsx`, only in the
+  tab cards), easing out, in every card, every time:
+  - **Opening:** the field starts 46 px wide, pinned to the right around the plus, with
+    no left padding, and grows to the full width (left padding to 16 px) in 600 ms (she
+    liked it slower). The plus doesn't move. In an **empty card** the circle is in the
+    title row, so first the field's row opens under the title (6 → 56 px, 200 ms): the
+    small field slides down from the circle and the content under the card moves
+    smoothly; then it grows. The cursor (and keyboard) comes only after the growing,
+    otherwise the list jumps with the keyboard and the growing isn't seen.
+  - **Closing** (a tap outside, or the plus; Enter keeps it open): the text is saved, the
+    field shrinks back into the circle (400 ms), in an empty card its row closes again
+    (200 ms), and only then the circle comes back.
+  - With „reduce motion" on in the phone settings it all happens at once. The notes
+    panel's field doesn't grow.
+  - **Keyboard** (2026-11-15, built-in tools only): the tab keeps the writing card in
+    view itself, with an animated `scrollTo`, whenever the list's visible height
+    changes (keyboard, the tab bar hiding and coming back), when the card changes size
+    and when the keyboard has opened. If the window doesn't shrink for the keyboard
+    (edge-to-edge phones), the list gets a bottom padding as big as the part the
+    keyboard covers. If the last small jumps bother us, the next step is
+    `react-native-keyboard-controller` (`KeyboardAwareScrollView`).
+  **Empty card:** one row only: the title on the left and the circle on the right, level
+  with the title, where a full card has its chevron. **No chevron** (there is nothing
+  to collapse, so expanded / collapsed makes no sense). One row saves space; the circle
+  stays on the same right edge as in a full card. Tapped, the field opens under the
+  title. Order in a card: unticked notes first, ticked ones
+  under them; re-sorted only when the tab gets focus, never right after ticking.
+- **Notes panel** (the notes sheet, mockup agreed 2026-11-14, variant D): a sheet, but
+  unlike the other sheets it has **no „Uložit" / „Zrušit" buttons**: everything saves
+  itself (see the brief, „Notes"). The system grab handle on top, then:
+  - **Header row:** a 32 px `pinkSurface` circle with a 16 px `NotebookPen` in
+    `tertiaryStrong` (the same pair as the calendar invitation), 12 px gap, then the
+    title „Přidat poznámku" (`headlineMd`) with the date under it in `bodySm`
+    (`textAlt`). On the right a close `X`, 24 px, `text` color, touch area 44 px,
+    accessibility label „Zavřít".
+  - **Label chips:** „Obecně" first, then the exercises of the series. **Every label is
+    always visible**: the chips wrap onto the next line when they don't fit
+    (`flexWrap: 'wrap'`, 8 px gap), never a sideways scroll that hides some of them.
+    Chips are at least 40 px tall with a 1.5 px border on every chip (so selecting one
+    doesn't shift the others) and a pressed state.
+    Selected chip = `pinkSurface` fill with a 1.5 px `tertiaryStrong` border and `text`
+    color (not blue: the panel has no primary button, and blue would shout); the others
+    white with a 1 px `beige` border. A label with notes shows a small `tertiaryStrong`
+    dot.
+  - **Note rows:** `greySurface`, 12 px radius, no border, 6 px apart, the text in
+    `bodyMd` (wraps, no line limit) and a small `Trash2` (18 px, `textAlt`, not red, so
+    a long list stays calm; `hitSlop` for a 44 px touch area) on the right. No checkbox
+    here: ticking off „probráno" happens only in the „Poznámky" tab. The row being
+    edited is the background color with a 1 px `textAlt` border and no bin.
+  - **Empty state:** instead of rows, one line in `bodySm` (`textAlt`):
+    „Třeba: Po cvičení bolí lýtko."
+  - **Field at the bottom:** a pill (`radius.pill`), at least 48 px tall, background
+    color, 1 px light grey `fieldBorder` border (`secondary` sage while it has the
+    cursor; never a dark outline, agreed 2026-11-15), placeholder „Napište poznámku…" in
+    `textAlt`, and inside on the right a 36 px `pinkSurface` circle with a 1.5 px
+    `tertiary` border and a `Plus` in `tertiaryStrong` that adds the note.
+  - **Keyboard:** on Android the sheet is as tall as its content and ignores the
+    keyboard, so the chips (and later the list) sit in a `BottomSheetScrollView` that
+    gets a max height while the keyboard is open (window − keyboard − top inset − 200).
+    The field always stays visible above the keyboard (checked on 360×640, 2026-11-14).
 - **Calendar day card:** small date, then the status in bold 19 px. An exercised day has
   the muted surface (soft green) fill, the same color as its marker in the month grid.
+- **Calendar note invitation** (agreed 2026-11-14, variant A with the text of D): only on
+  an exercised day, 12 px under the day card. A `greySurface` card, 20 px radius, no
+  border, `md` (16 px) padding, the same as the label cards in „Poznámky", so the parent
+  links „here I write" with „there I find it". Inside, a row: a 40 px `pinkSurface`
+  circle with a 20 px `NotebookPen` in `tertiaryStrong` (darker apricot; plain
+  `tertiary` is only 1.5 : 1 on the pink circle), 12 px gap, then the text
+  „Napadlo vás při cvičení něco, na co se chcete zeptat?" in `bodyMd` (15 px), left
+  aligned, wrapping next to the icon. Under it (16 px) the full-width primary
+  „Přidat poznámku" with `Plus`. The icon stays small and beside the text, never a big
+  illustration above it. Not chosen: a pink „note with a folded corner" (louder than the
+  day card, and pink already means „upcoming" on Home).
+  **Note count** (agreed 2026-11-15, variant 5): when the day has notes, the number sits
+  inside the „Přidat poznámku" button near its right edge: a 26 px circle in a light
+  wash of `onPrimary` (`onPrimarySoft`, about 22 % on the primary fill) with the number
+  in `labelMd`, `onPrimary`. `Plus` and the title stay centred exactly as without a
+  count, only a bit to the left (`paddingRight: 80` instead of 24 while there is a
+  count); the circle is positioned on its own (`position: 'absolute'`, `right: 20`)
+  (changed 2026-11-15; `space-between` moved the title too much). No count when the day has no
+  notes. Not on the icon: a badge there reads as „unread, act on it" and touched the
+  text. Accessibility label of the button: „Přidat poznámku, zapsáno: 2".
 - **Parent tip callout:** muted surface fill, 32 px radius, small leaf or lightbulb icon.
 - **Inputs:** 52 px tall, 20 px horizontal padding, pill or heavily rounded, card fill,
   2 px primary focus ring. A multiline note field is at least 200 px tall, 16 px radius,
-  with a 1 px `textAlt` border like the note card.
-- **Checkbox and radio:** 24 px circles. Checked state is a primary fill with a white
-  check.
+  with a 1 px `textAlt` border.
+- **Checkbox and radio:** 24 px circles (20 px in the notes list). Checked state is a primary fill with a white
+  check. Exception, the „probráno" checkbox in the notes list (agreed 2026-11-14): checked
+  = still an empty circle, only its border turns light sage (`secondarySoft`), with a
+  14 px `Check` in `secondary` inside. A discussed note should be the quietest thing in
+  the card; a blue fill would pull the eye to what is already done.
 - **Player controls:** see „Exercise player" below.
 - **Week progress:** gentle rounded "pebbles", not a hard progress bar or percentages.
 - **Icons:** [Lucide](https://lucide.dev) (`lucide-react-native`, needs `react-native-svg`),
@@ -204,10 +310,10 @@ the back arrow on detail screens, and the headerless exercise player.
   - Tab bar: `House`, `CalendarDays`, `NotebookPen`, `Compass`, `CircleUser`. The active tab
     is shown by color (primary) and a stroke of 2.5 instead of 2.
   - Header: `Ellipsis` (Nastavení). The avatar is an SVG file, not a Lucide icon.
-  - Note rows: `EllipsisVertical` (⋮, upright so it isn't mixed up with the header's
-    `Ellipsis`) on the right opens the note menu (Upravit with `Pencil`, Smazat with
-    `Trash2` in red), in `textAlt`, 24 px.
-  - Buttons and cards: `Plus`, `Play`, `Trash2`, `Pencil` (notes only), `CalendarPlus`
+  - Note rows (tab and panel): a small `Trash2` in `textAlt`, 18 px, deletes the note.
+    No ⋮ menu (dropped 2026-11-14). Notes: `NotebookPen` in the calendar invitation and
+    the panel header, `X` to close the panel.
+  - Buttons and cards: `Plus`, `Play`, `Trash2`, `CalendarPlus`
     (manual record).
   - Player: `ChevronLeft`, `RotateCcw`, `Play` / `Pause` and `SkipForward`; play, pause
     and skip are filled (`fill` = the icon color) so they read as media buttons.

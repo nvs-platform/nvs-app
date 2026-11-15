@@ -1,19 +1,19 @@
-import { Pressable, StyleSheet, Text } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useColors, typography, spacing, radius } from '../constants/theme'
 
-// Pill button from docs/DESIGN.md.
-// variant: 'primary' (default), 'secondary' or 'encouragement'
-// icon: optional Lucide icon component shown before the title, e.g. Play
-//   (import { Play } from 'lucide-react-native', then icon={Play})
+// Pill button. variant: 'primary' | 'secondary' | 'encouragement';
+// icon: a Lucide icon before the title; count: a number in a circle on the right
 const ThemedButton = ({
   title,
   icon: Icon,
+  count,
   variant = 'primary',
   disabled = false,
   style,
   ...props
 }) => {
   const palette = useColors()
+  const hasCount = count > 0
 
   let backgroundColor = palette.primary
   let textColor = palette.onPrimary
@@ -32,6 +32,7 @@ const ThemedButton = ({
       style={({ pressed }) => [
         styles.button,
         { backgroundColor },
+        hasCount && styles.withCount,
         variant === 'primary' && styles.shadow,
         variant === 'secondary' && {
           borderWidth: 1,
@@ -46,6 +47,17 @@ const ThemedButton = ({
     >
       {Icon && <Icon size={20} color={textColor} strokeWidth={2} />}
       <Text style={[styles.text, { color: textColor }]}>{title}</Text>
+      {/* The count right after the title; the whole row stays centred */}
+      {hasCount && (
+        <View
+          style={[
+            styles.countCircle,
+            { backgroundColor: palette.onPrimarySoft },
+          ]}
+        >
+          <Text style={[styles.countText, { color: textColor }]}>{count}</Text>
+        </View>
+      )}
     </Pressable>
   )
 }
@@ -73,5 +85,21 @@ const styles = StyleSheet.create({
   },
   text: {
     ...typography.labelLg,
+  },
+  withCount: {
+    paddingRight: 80,
+  },
+  countCircle: {
+    position: 'absolute',
+    right: 20,
+    minWidth: 26,
+    height: 26,
+    paddingHorizontal: 6,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  countText: {
+    ...typography.labelMd,
   },
 })

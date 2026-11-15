@@ -78,7 +78,6 @@ const RootLayout = () => {
             ),
           }}
         />
-        <Stack.Screen name="notes/[date]" options={{ title: 'Poznámka' }} />
 
         <Stack.Screen
           name="workout"

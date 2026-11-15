@@ -1,60 +1,21 @@
-import { useRef, useState } from 'react'
-import {
-  Modal,
-  Pressable,
-  StyleSheet,
-  View,
-  useWindowDimensions,
-} from 'react-native'
-import {
-  Circle,
-  CircleCheck,
-  EllipsisVertical,
-  Pencil,
-  Trash2,
-} from 'lucide-react-native'
-import { useColors, typography, spacing, radius } from '../constants/theme'
+import { useState } from 'react'
+import { Pressable, StyleSheet, TextInput, View } from 'react-native'
+import { Check, Trash2 } from 'lucide-react-native'
 import ThemedText from './ThemedText'
+import { useColors, typography, spacing } from '../constants/theme'
 
-// One note: a round checkbox („probráno"), the text and a small caption under it
-// (the date in the Poznámky tab, the label in Kalendář).
-// The screen decides what happens on a tap:
-// onToggle - tap on the checkbox, onPress - tap on the text (opens the note),
-// onEdit / onDelete - „Upravit" / „Smazat" in the small menu under the three dots.
-// Without onDelete the three dots are hidden.
+// One note in the notes list: the „probráno" checkbox, the text and a bin.
+// A tap on the text edits it in place; the screen decides which row is being edited.
 const NoteRow = ({
-  text,
-  caption,
-  discussed,
+  note,
   onToggle,
-  onPress,
-  onEdit,
+  isEditing,
+  onStartEditing,
+  onFinishEditing,
   onDelete,
 }) => {
   const palette = useColors()
-  const { width: screenWidth, height: screenHeight } = useWindowDimensions()
-  // A ticked note shows a circle with a check mark
-  const CheckIcon = discussed ? CircleCheck : Circle
-
-  // The small menu card: where the three dots are, so it opens right under them
-  const dotsRef = useRef(null)
-  const [menuPosition, setMenuPosition] = useState(null)
-
-  const openMenu = () => {
-    dotsRef.current.measureInWindow((x, y, width, height) => {
-      const right = screenWidth - (x + width)
-      // Near the bottom of the screen (the tab bar) the card opens above the dots,
-      // so „Smazat" is never hidden. 110 is about the card's height.
-      const fitsBelow = y + height + 110 < screenHeight - spacing['2xl']
-      setMenuPosition(
-        fitsBelow
-          ? { top: y + height, right }
-          : { bottom: screenHeight - y, right },
-      )
-    })
-  }
-
-  const closeMenu = () => setMenuPosition(null)
+  const [draft, setDraft] = useState(note.text)
 
   return (
     <View style={styles.row}>
@@ -62,105 +23,82 @@ const NoteRow = ({
         onPress={onToggle}
         hitSlop={12}
         accessibilityRole="checkbox"
-        accessibilityState={{ checked: discussed }}
-        accessibilityLabel={`Probráno: ${text}`}
-        style={({ pressed }) => [styles.tapArea, pressed && styles.pressed]}
+        accessibilityState={{ checked: note.discussed }}
+        accessibilityLabel="Probráno"
+        // A discussed note is the quietest thing in the card: an empty circle with a
+        // light sage border and a sage check, never the blue of the main buttons
+        style={[
+          styles.checkbox,
+          {
+            borderColor: note.discussed
+              ? palette.secondarySoft
+              : palette.primary,
+          },
+        ]}
       >
-        <CheckIcon
-          size={24}
-          color={discussed ? palette.primary : palette.textAlt}
-          strokeWidth={2}
-        />
+        {note.discussed && (
+          <Check size={14} color={palette.secondary} strokeWidth={3} />
+        )}
       </Pressable>
-      <Pressable
-        onPress={onPress}
-        style={({ pressed }) => [styles.content, pressed && styles.pressed]}
-      >
-        <ThemedText
-          // A new key when the state changes draws the text again: Android
-          // sometimes doesn't redraw the line-through on an existing text
-          key={discussed ? 'discussed' : 'open'}
-          numberOfLines={2}
-          style={[{ color: palette.text }, discussed && styles.discussedText]}
-        >
-          {text}
-        </ThemedText>
-        <ThemedText style={typography.bodySm}>{caption}</ThemedText>
-      </Pressable>
-      {onDelete && (
-        <Pressable
-          ref={dotsRef}
-          onPress={openMenu}
-          hitSlop={12}
-          accessibilityRole="button"
-          accessibilityLabel={`Další možnosti: ${text}`}
-          accessibilityState={{ expanded: menuPosition !== null }}
-          style={({ pressed }) => [styles.tapArea, pressed && styles.pressed]}
-        >
-          <EllipsisVertical size={24} color={palette.textAlt} strokeWidth={2} />
-        </Pressable>
-      )}
 
-      <Modal
-        visible={menuPosition !== null}
-        transparent
-        statusBarTranslucent
-        animationType="fade"
-        onRequestClose={closeMenu}
-      >
-        {/* A tap anywhere outside the card closes the menu */}
-        <Pressable
-          style={styles.backdrop}
-          onPress={closeMenu}
-          accessibilityRole="button"
-          accessibilityLabel="Zavřít nabídku"
-        >
-          <View
-            style={[
-              styles.menu,
-              {
-                backgroundColor: palette.card,
-                borderColor: palette.hairline,
-                boxShadow: `0 6px 16px -4px ${palette.shadow}`,
-              },
-              menuPosition,
-            ]}
+      {isEditing ? (
+        // The row being edited: a field with the full text, no bin
+        <TextInput
+          value={draft}
+          onChangeText={setDraft}
+          // Leaving the field (any tap elsewhere closes the keyboard) saves it
+          onBlur={() => onFinishEditing(draft)}
+          autoFocus={true}
+          multiline={true}
+          accessibilityLabel="Upravit poznámku"
+          style={[
+            styles.input,
+            {
+              color: palette.text,
+              backgroundColor: palette.background,
+              borderColor: palette.textAlt,
+            },
+          ]}
+        />
+      ) : (
+        <>
+          {/* A tap on the text edits it; a ticked note is done, so it can't be edited */}
+          <Pressable
+            onPress={() => {
+              setDraft(note.text)
+              onStartEditing()
+            }}
+            disabled={note.discussed}
+            accessibilityRole="button"
+            accessibilityHint={note.discussed ? undefined : 'Upravit poznámku'}
+            style={styles.textButton}
           >
-            <Pressable
-              onPress={() => {
-                closeMenu()
-                onEdit()
-              }}
-              accessibilityRole="button"
-              style={({ pressed }) => [
-                styles.menuItem,
-                pressed && styles.pressed,
+            <ThemedText
+              // A new key when the state changes draws the text again: Android
+              // sometimes doesn't redraw the line-through on an existing text
+              key={note.discussed ? 'discussed' : 'open'}
+              style={[
+                styles.text,
+                note.discussed && styles.discussedText,
+                note.discussed && { color: palette.secondary },
               ]}
             >
-              <Pencil size={20} color={palette.text} strokeWidth={2} />
-              <ThemedText style={[styles.menuText, { color: palette.text }]}>
-                Upravit
-              </ThemedText>
-            </Pressable>
-            <Pressable
-              onPress={() => {
-                closeMenu()
-                onDelete()
-              }}
-              accessibilityRole="button"
-              style={({ pressed }) => [
-                styles.menuItem,
-                pressed && styles.pressed,
-              ]}
-            >
-              <Trash2 size={20} color={palette.error} strokeWidth={2} />
-              <ThemedText style={[styles.menuText, { color: palette.error }]}>
-                Smazat
-              </ThemedText>
-            </Pressable>
-          </View>
-        </Pressable>
-      </Modal>
+              {note.text}
+            </ThemedText>
+          </Pressable>
+
+          {/* Deletes just this one note, ticked or not; no confirmation */}
+          <Pressable
+            onPress={onDelete}
+            hitSlop={13}
+            accessibilityRole="button"
+            accessibilityLabel={`Smazat poznámku: ${note.text}`}
+            style={({ pressed }) => [styles.bin, pressed && { opacity: 0.7 }]}
+          >
+            <Trash2 size={18} color={palette.textAlt} />
+          </Pressable>
+        </>
+      )}
     </View>
   )
 }
@@ -171,42 +109,41 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: spacing.md,
+    gap: spacing.sm,
+    // 10 + 10: a one-line row is 42 px, so the 44 px touch areas of the checkbox and
+    // the bin barely reach the next row
+    paddingVertical: 10,
   },
-  // The padding is on every tap area (not on the row), so each one is big enough.
-  // Used by the checkbox and the three dots.
-  tapArea: {
-    paddingVertical: spacing.sm,
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  content: {
-    flex: 1,
-    paddingVertical: spacing.sm,
+  checkbox: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 1,
   },
 
+  text: {
+    ...typography.bodyMd,
+  },
   discussedText: {
     textDecorationLine: 'line-through',
   },
-  backdrop: {
+  // The note text is the tap area for editing; flex: 1 keeps the bin on the right edge
+  textButton: {
     flex: 1,
   },
-  menu: {
-    position: 'absolute',
-    minWidth: 160,
-    paddingVertical: spacing['2xs'],
-    borderRadius: radius.default,
+  bin: {
+    marginTop: 2,
+  },
+  // The row being edited: a field with the full text (DESIGN.md „Notes list")
+  input: {
+    ...typography.bodyMd,
+    flex: 1,
     borderWidth: 1,
-  },
-  menuItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    minHeight: 48,
-    paddingHorizontal: spacing.md,
-  },
-  menuText: {
-    ...typography.labelLg,
+    borderRadius: 12,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
   },
 })

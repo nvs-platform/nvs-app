@@ -23,6 +23,7 @@ const TabsLayout = () => {
       screenOptions={{
         // The header comes from the Stack in app/_layout.jsx
         headerShown: false,
+        tabBarHideOnKeyboard: true,
         sceneStyle: { backgroundColor: palette.background },
         tabBarStyle: { backgroundColor: palette.background },
         tabBarActiveTintColor: palette.primary,

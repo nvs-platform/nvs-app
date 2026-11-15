@@ -100,9 +100,13 @@ The user set these while building the first screens. Follow them for new screens
   `ScrollView contentContainerStyle={styles.container}` with `paddingHorizontal: 20,
 paddingBottom: 24` and no `flex: 1` (otherwise nothing scrolls). Otherwise buttons end up
   under the tab bar.
-- **Screens with a text field** (`app/notes/[date].jsx`): add `KeyboardAvoidingView
-behavior="padding"` around the `ScrollView`, and `keyboardShouldPersistTaps="handled"`, so
-  „Uložit" is never hidden by the keyboard or pushed off by a long text.
+- **Text fields and the keyboard:** a field in a tab `ScrollView` (the notes cards) gets
+  scrolled above the keyboard by Android; keep the default `keyboardShouldPersistTaps`
+  there, so the first tap elsewhere only closes the keyboard and the field's `onBlur`
+  saves. In a `BottomSheet` (the notes panel) use `keyboardShouldPersistTaps="handled"`
+  so its buttons work while typing, and end an edit by hand where needed. Call
+  `useBlurOnKeyboardHide()` (`hooks/`) on screens whose fields save in `onBlur`: the
+  Android back button hides the keyboard but keeps the cursor.
 - **Themed components** in `components/` (the user made them; use them on every screen):
   - `ThemedView` instead of the root `View`; it sets `palette.background`. A long screen
     keeps its `ScrollView`.
@@ -121,11 +125,12 @@ behavior="padding"` around the `ScrollView`, and `keyboardShouldPersistTaps="han
     small library tiles don't use it: they have their own radius and border and one is a
     `Pressable`.
   - `ThemedButton` (`title`, `icon`, `variant`: primary, secondary, encouragement;
-    `disabled`). It has a `Pressable` inside, so it goes straight into
-    `<Link href=… asChild>`.
-  - `NoteCard` (`note`, `title`, `style`, `showFullText`): the note card shared by
-    „Poznámky" (date as title, 2-line preview) and „Kalendář" („Poznámka", full text). The
-    whole card links to `/notes/<date>`. Change the note look here, not in the screens.
+    `disabled`; optional `count`, a number in a light circle on the right, primary only).
+    It has a `Pressable` inside, so it goes straight into `<Link href=… asChild>`.
+  - Notes pieces: `NoteRow` (one note: checkbox, text, bin, edit in place; the screen
+    passes `isEditing` and the `on…` callbacks), `NoteField` (the pill field with a plus
+    for a new note, used in the panel and the tab cards), `NotesSheet` (the notes panel
+    in „Kalendář"). Change the note look here, not in the screens.
   - Import them under a `//themed components` comment, as in `app/index.jsx`.
 - **Smart screens, dumb components.** The screen file in `app/` is the "smart" part: it
   holds the state (`useState`), loads and saves records through `storage/records.js`
@@ -135,10 +140,11 @@ behavior="padding"` around the `ScrollView`, and `keyboardShouldPersistTaps="han
   - A component never imports `storage/records.js` and has no `useState`/`useEffect` for
     data. If it needs data, the screen loads it and passes it in a prop.
   - Allowed in a component: `useColors()` (theme), a `Link`/`Pressable` that it always
-    has (like `NoteCard` → `/notes/<date>`), and props such as `onPress`, `disabled` or
-    `variant`. The screen decides what happens on press.
+    has, UI-only state (the selected chip in `NotesSheet`, the draft text in `NoteRow`),
+    and props such as `onPress`, `disabled` or `variant`. The screen decides what
+    happens on press: `NoteRow` only calls `onToggle` / `onDelete`, the screen saves.
   - The screen prepares texts and values; the component just shows them. Example:
-    `notes.jsx` formats the date and passes it as `title` to `NoteCard`.
+    `calendar.jsx` formats the date and passes it as `dateLabel` to `NotesSheet`.
   - Keep it simple: the screen itself is the smart component. Don't add separate
     `*Container` files or wrappers around screens.
   - When a screen grows long, move self-contained UI pieces into a dumb component in
@@ -173,17 +179,15 @@ behavior="padding"` around the `ScrollView`, and `keyboardShouldPersistTaps="han
   `Pressable` with its own pressed style (a card, an icon) uses
   `onPress={() => router.push(…)}` instead: `Link asChild` merges the child's `style` as an
   object, so a style function (`({ pressed }) => …`) is silently dropped and the pressed
-  state never shows. A card that opens something is `Pressable` → `ThemedCard` (see
-  `NoteCard`).
+  state never shows. A card that opens something is `Pressable` → `ThemedCard`.
 - **Pressed state:** a `Pressable` gets `style={({ pressed }) => [styles.x, pressed && styles.pressed]}`
   with `pressed: { opacity: 0.7 }` in its styles. `ThemedButton` has its own (scale).
 - **Detail screens go in a folder** together with their list screen: `app/library/index.jsx` is the
   list and `app/library/starfish.jsx` is a detail at `/library/starfish`. When the list is a
-  tab, the detail folder sits at the top level: `app/notes/[date].jsx` (outside `(tabs)`, so
-  it has no tab bar). Register each detail in `app/_layout.jsx`
-  (`<Stack.Screen name="notes/[date]" …>`). One dynamic screen can both create and edit:
-  it reads its param with `useLocalSearchParams` and loads the existing record if there is
-  one.
+  tab, the detail folder sits at the top level (outside `(tabs)`, so it has no tab bar).
+  Register each detail in `app/_layout.jsx` (`<Stack.Screen name="library/starfish" …>`).
+  A dynamic screen (`[id].jsx`) reads its param with `useLocalSearchParams`. Short tasks
+  (recording a day, writing notes) are sheets, not screens.
 - **Every new screen needs a way in.** After creating one, ask where its link or button
   should go (usually the menu on `home`).
 - **Current flow:** `index` (welcome, „Pokračovat") → `home` („Dnes" menu) → `workout`
@@ -253,30 +257,32 @@ finish something („udělal bys to"), do it and explain what changed.
 - **Selected-day panel:** the page is a `ScrollView`. A day card with the small date
   (`format(parseISO(selectedDate), 'd. MMMM', { locale: cs })`) and the bold status
   „Odcvičeno" (card fill `mutedSurface`, like the grid marker) or „Zatím bez záznamu". Below
-  it the `NoteCard` with the full text, or „Přidat poznámku" — only on exercised days,
-  because a note belongs to an exercise.
+  it, only on exercised days, the notes invitation card: „Přidat poznámku" (with the
+  day's note count) opens `NotesSheet` for that day. The calendar doesn't list notes.
 - **Data:** `storage/records.js` (exercise records `{ date, series }`:
   `getExerciseRecords`, `getCurrentSeriesRecords`, `getExercisedDates`,
-  `addExerciseRecord`, `clearExerciseRecords`; notes: `getNotes`, `saveNote`, `deleteNote`;
-  AsyncStorage); `done.jsx` saves today on open (to be moved:
+  `addExerciseRecord`, `clearExerciseRecords`; notes: `getNotes`, `addNotes`,
+  `toggleNoteDiscussed`, `updateNote`, `deleteNoteById`, `clearNotes`; AsyncStorage); `done.jsx` saves today on open (to be moved:
   after the workout the parent should land on the calendar, where an animation marks the
   day; decided 2026-11-07, built together with the calendar); the calendar
   loads days and notes in one `useFocusEffect` (`loadRecords`).
 
-**Notes (built):** one note per day `{ date, text }`, so the date is the id and
-`saveNote` both adds and edits. The „Poznámky" tab lists them newest first
-(`b.date.localeCompare(a.date)`) in a `FlatList` with an empty state; the editor
-`app/notes/[date].jsx` loads an existing note, disables „Uložit" for empty text, and
-deletes after an `Alert` confirm. Notes are a calm look back after exercising (intro
-„Jak se dnes cvičilo?…"). `done.jsx` has no note button: that screen is for the child.
+**Notes (built 2026-11-14/15, see `docs/NOTES_PLAN.md`):** notes are the parent's private
+points for the therapist, several per day, each with a label (an exercise or „Obecně").
+Everything saves itself (no „Uložit"): `NoteField`'s plus or Enter adds, leaving a field
+(`onBlur`) saves an edit or leftover text, empty text deletes. The „Poznámky" tab has one
+collapsible card per label, writing and editing in place; the calendar's `NotesSheet`
+does the same for one day with label chips. Ticking, editing and deleting change one note
+in the state; only the load on focus re-sorts (unticked first), so nothing jumps from
+under the finger. `done.jsx` has no note button: that screen is for the child.
 
 **Still to do:** the pencil marker in the month grid (needs `dayComponent`; postponed),
 whether the „Poznámky" tab keeps its „Přidat poznámku" button (open question), 🟡 items
 from the last `mobile-ux-reviewer` run (placeholder color and the word „dnes" when editing
 a past day, text hierarchy in cards: title and text are both 15 px). The manual record
 „Zaznamenat cvičení" is built (`components/RecordSheet.jsx`, 2026-11-09). **Before
-release:** delete `MOCK_EXERCISE_RECORDS` from `storage/records.js` (test data in code,
-every install would see it) and `components/DevButton.jsx` with its line in
+release:** delete `data/testData.js` and its uses in `storage/records.js` (test data in
+code, every install would see it) and `components/DevButton.jsx` with its line in
 `app/_layout.jsx`.
 
 ## Keeping the docs alive

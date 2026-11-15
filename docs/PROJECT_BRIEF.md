@@ -162,10 +162,12 @@ and „Hotovo", not Home. Top to bottom:
   and moves to the next free row of the series (see „Manual record"). The next exercise
   becomes the current one on a later date.
 - **Testing reset (development only):** while the app is being built, the tab header has a
-  small dark „dev" button with a skull (`components/DevButton.jsx`) that deletes the saved
-  exercise records and reopens the tabs, so the cycle can be run through again and again.
-  Two hardcoded test records (`MOCK_EXERCISE_RECORDS` in `storage/records.js`) always
-  stay, so Home and „Kalendář" are never empty while testing. It is shown only in
+  small dark „dev" button with a skull (`components/DevButton.jsx`) that brings back the
+  test state: it deletes the saved exercise records and notes and reopens the tabs, so
+  the cycle can be run through again and again. The test data is all in
+  `data/testData.js`: two exercise records that always stay (never saved) and three notes
+  that are saved on the first start and again after the reset, so Home, „Kalendář" and
+  „Poznámky" are never empty while testing. It is shown only in
   development builds (`__DEV__`) and never reaches parents; both are deleted before
   release.
 - A day left in the middle is not completed; next time it starts again from the first
@@ -222,13 +224,31 @@ and „Hotovo", not Home. Top to bottom:
   „12. října") and the status in bold, larger text: „Odcvičeno" (card in the same soft
   green as the calendar marker) or „Zatím bez záznamu" (neutral card).
 - **Invitation to notes** (agreed 2026-11-08): this is the main place where notes are
-  written, right after exercising. On an exercised day, below the day card, a calm card
-  asks „Napadlo vás při cvičení něco pro terapeuta?" with a secondary button „Zapsat
-  poznámky". It opens the notes panel (see „Notes") for that day. Notes written that day
-  are listed in the card. No daily diary: nothing nudges the parent to write how it went.
+  written, right after exercising. Notes can also be added in the „Poznámky" tab (changed
+  2026-11-14, see „Notes").
+  On an exercised day, below the day card: a calm grey card with a small apricot notebook
+  icon next to the line „Napadlo vás při cvičení něco, na co se chcete zeptat?" and a
+  button „Přidat poznámku" (look agreed 2026-11-14, see DESIGN.md „Calendar note
+  invitation"). It stays quieter than the day card, so it never pushes the parent to
+  write. It opens the notes panel (see „Notes") for that day; the panel lists the day's
+  notes and edits them. **The calendar doesn't list the notes** (decided 2026-11-15):
+  the invitation stays the same on every exercised day, also a past one and one that
+  already has notes. When the day has notes, the button shows how many in a small
+  circle on its right („Přidat poznámku ②"), so the parent knows something is written
+  there. Only the number, no word, so nothing has to be declined. The invitation for
+  future days doesn't exist (a future day can't be exercised). No daily diary: nothing
+  nudges the parent to write how it went.
 - No „Zaznamenat cvičení" button here (changed 2026-11-08): „Kalendář" is a view of how
   the family is doing, the manual record opens from Home. The tab gets redesigned later
   (open: maybe a calm overview or „Vaše cesta"; no streaks or percentages, see section 3).
+- **Therapy visit day (phase 2, needs the backend; noted 2026-11-15):** the day the family
+  is booked at the therapist („kontrola") is marked in the month grid, for example with
+  an apricot circle (apricot = the notes / „Na konzultaci" color, so it links the visit
+  with the notes prepared for it). The date comes from the therapist's side, not typed
+  by the parent. Selecting that day shows, like an exercised day, the date in small text
+  and under it the line „Jste objednaní na kontrolu v 10:30." (the booked time). The
+  exact look (marker, card color, how it combines with „Odcvičeno" on the same day) is
+  decided in phase 2. See also „My therapist".
 
 ### Manual record — „Zaznamenat cvičení"
 
@@ -290,28 +310,82 @@ the app never asks the parent to write how the exercise went.
 - **A note** is one short point with a date (the day it was written, set automatically)
   and an optional **label**: one exercise of the current series, or „Obecně" when it has
   none. A day can have any number of notes.
-- **Tab layout:** title „Na konzultaci" (working title) and the line „Vidíte je jen vy."
-  Notes are grouped under their label: „Obecně" first, then the exercises in program
-  order. Each note is a row with a round checkbox („probráno", the parent ticks it off
-  during or after the visit; a ticked note is crossed out), the text (at most 2 lines,
-  longer text ends with „…") and the date in small text. At the bottom the primary button
-  „Přidat poznámky".
-- **Edit and delete:** each note row has an upright three-dots icon (⋮) on the right
-  (agreed 2026-11-09). It opens a small card right under the dots with „Upravit" (pencil)
-  and „Smazat" (bin, red); „Smazat" asks once for a confirmation. Tapping the note text
-  opens the notes panel with its full text and label. For now only the look is built:
-  „Upravit" and „Smazat" just close the card, and tapping the text does nothing.
-- **The notes panel** is a bottom sheet (agreed 2026-11-08). At the top, tabs with the
-  labels: „Obecně" (selected first) and the exercises of the current series. Each tab has
-  its own text field, and a tab that already has text shows a small dot, so the parent can
-  write several notes into several labels at once. One „Uložit" saves every filled tab
-  as a separate note. The same panel opens from „Zapsat poznámky" in „Kalendář" (dated
-  that day) and from „Přidat poznámky" in the tab (dated today).
+- **Tab layout** (look agreed 2026-11-14): title „Na konzultaci" (working title) and the
+  line „Poznámky vidíte jen vy." Each label has its own card: „Obecně" first, then the
+  exercises in program order. **Every label always has a card, also an empty one**
+  (changed 2026-11-14), so the parent sees ready categories to write into; an empty card
+  is one row: its title and the apricot plus circle on the right, level with the title,
+  with no chevron (there is nothing to collapse). The title of a card with notes is the
+  label name with a chevron on the right; a tap anywhere on the title collapses or
+  expands the card (all cards start expanded; the app doesn't remember it yet). Under the
+  title, one row per note, with no dividing lines: a round checkbox („probráno", the
+  parent ticks it off during or after the visit; a ticked note is crossed out), the text
+  (always the whole text, never cut with „…": since the ⋮ menu is gone there is no
+  other place to read a long note, and a ticked note can't even be opened for editing;
+  changed 2026-11-14) and a small bin on the right. No date in the row.
+- **Adding notes in the tab** (agreed 2026-11-14, replaces „no adding in the tab"): the
+  tab has its own place in the tab bar, so the parent expects to add there too (for
+  example a question that comes up in the evening or on the way to the therapist). The
+  rule from well-made list apps: **add where the note will end up.** At the bottom right
+  of every card only a small apricot circle with a plus (the same one as in the notes
+  panel, no text). A tap grows it to the left into the same field as in the notes
+  panel, with the cursor in it; the plus stays where it was and now adds the note. The
+  page scrolls so the card stays
+  above the keyboard. No label chips: the card is the label. **Enter** adds the note
+  and the field stays open for the next one (several notes in a row, like a shopping
+  list). **The plus** saves the note and closes the field with the keyboard (decided
+  2026-11-14: the parent often adds one note, or goes on in another card). A tap
+  outside closes the field too: text in it is saved, an
+  empty field just shrinks back into the plus circle. Notes added here are
+  dated today. „Kalendář" stays the main place right after exercising.
+- **Ticked notes go to the bottom** (agreed 2026-11-14): in each card the unticked notes
+  are on top and the ticked („probráno") ones under them. Never right after ticking: the
+  note would jump from under the finger and a mis-tap couldn't be undone, and at the
+  therapist the parent ticks one item after another. The order changes only **when the
+  parent comes to the tab** (switching back from another tab or opening the app), not
+  after ticking and not after editing.
+- **Later, to consider:** ticked notes in a collapsed „Probráno (n)" at the bottom of a
+  card; a small „1/2 probráno" line with a thin bar in each card's title.
+- **Edit and delete** (changed 2026-11-14): exactly the same behavior as in the notes
+  panel, so the parent learns it once. A tap on the note text makes that row editable in
+  place (the full text shows while editing); leaving the row saves it, and deleting all
+  its text deletes the note. A small bin on the right deletes just that one note, with
+  no confirmation. The row being edited has no bin. While editing, the first tap
+  anywhere else only ends the edit. The checkbox on the left stays for „probráno". The
+  three-dots menu (⋮ with „Upravit" / „Smazat") is dropped.
+  **A ticked („probráno") note can't be edited** (agreed 2026-11-14): it is done, so a tap
+  on its crossed-out text does nothing. It can still be deleted with the bin; to change
+  it, the parent unticks it first. Its checkbox is quiet (a sage check in an empty
+  circle), not blue.
+- **The notes panel** is a bottom sheet (agreed 2026-11-08, reworked 2026-11-14). It
+  opens from „Přidat poznámku" in „Kalendář" and its notes are dated the selected day.
+  - At the top: the title „Přidat poznámku" with the day („14. listopadu") small under it,
+    and a close cross (X) on the right. Under it the label chips: „Obecně" (selected
+    first) and the exercises of the current series, all always visible; a label that
+    already has notes that day shows a small dot.
+  - Under the chips, the notes of the selected label for that day as a short list, and
+    at the bottom one field „Napište poznámku…" with a plus. Plus or Enter adds the note
+    to the list. Like writing a message or a shopping list.
+  - **Everything saves itself.** There is no „Uložit" and no „Zrušit" (a save button for
+    every small thing feels old-fashioned). A new note is saved the moment it is added;
+    text left in the field when the panel closes is saved too, so nothing gets lost.
+  - **Edit:** a tap on a note makes that row editable in place (no jumping to another
+    field). The change is saved when the parent leaves the row. If all its text is
+    deleted, the note is deleted. While a note is being edited, the first tap anywhere
+    else only ends the edit (saved, keyboard hidden): it doesn't open another note or
+    delete one; a tap on a label chip ends the edit and switches the label (decided
+    2026-11-14).
+  - **Delete:** a small bin on each row deletes just that one note, which the parent can
+    see. The row being edited has no bin.
+  - The cross only closes the panel; nothing is lost, because everything is saved.
+  - **Empty panel** (no notes for that label yet): one short example line above the field,
+    „Třeba: Po cvičení bolí lýtko." (gender-neutral, the child can be a girl or a boy);
+    it disappears with the first note. The field gets the cursor as soon as the panel
+    opens.
 - **Deleting:** in phase 1 the parent ticks off and deletes notes themselves. All notes
   are deleted when the parent switches to the next series (see section 4), and in phase 2
   when the therapist assigns the next series.
-- **Empty state** (working text): „Zatím nic k probrání. Když vás při cvičení něco
-  napadne, zapište si to. Na konzultaci pak na nic nezapomenete." with „Přidat poznámky".
+- **Empty state:** „Zatím tu nic není. Zapište si, co chcete probrat s terapeutem."
 - Notes are free text written by the parent. The app offers no symptom lists or prompts
   about the child's health (see „Not a medical tool").
 
@@ -325,7 +399,21 @@ lead to:
 - **Knihovna cviků:** the exercise library below.
 - **Další terapie a odborníci:** general information on when and whom to ask for help.
   No tests, checklists or statements about the child (see „Not a medical tool").
+  In phase 1 (agreed 2026-11-15): plain text pages that help the parent find their way
+  in the whole process (what the therapy looks like, who does what).
 - **Můj terapeut** (phase 2).
+
+**Purpose** (agreed 2026-11-15): an **encyclopedia**, not a daily screen. The parent
+comes here rarely: when they are curious and want to know more, or when they aren't sure
+they remember something right and want to check it. So the tab is built for looking
+something up quickly, not for reading from start to end, and nothing in it pushes the
+parent to come back.
+
+**Texts are placeholders.** All content (the method, the reflexes, other therapies, the
+exercise descriptions) is written and reviewed by the specialist. That includes how the
+reflex pages talk about what happens when a reflex persists: today's „pokud přetrvává…"
+lists are only placeholders and the specialist decides the final form (see „Not a
+medical tool").
 
 ### Reflex guide — „Primární reflexy" (Průvodce reflexy)
 
@@ -344,6 +432,14 @@ lead to:
 ### Exercise library — „Cviky" / „Knihovna cviků"
 
 - „Prohlédni si cviky a seznam se s tím, jak se provádějí."
+- **Only the exercises of the current series** (agreed 2026-11-15), possibly with their
+  variants. After the switch to the next series, the library shows the new series.
+- **Two kinds of video** (agreed 2026-11-15):
+  - **Exercise videos** (the player) are for the child: one character, no expert
+    explanations, each exercise repeated as many times as the child should do it.
+  - **Library videos** are for the parent: a specialist next to the person exercising
+    shows the exercise once and explains it, for example what to watch out for and
+    which muscles stretch.
 - Grid of cards in a photo-gallery style, about 3 per row, showing only the thumbnail and
   the name.
 - Placeholder exercises: Houpání v klubíčku, Pomalé převalování, Pohyb do stran,
@@ -358,6 +454,9 @@ Contact for the family's therapist: name, address and phone (tap to call).
 Before the app is linked to a therapist, the parent must confirm consent to share their
 exercise records with the therapist. Without this consent the app is not linked. Notes
 are never shared (see „Notes").
+
+The booked visit („kontrola") with its date and time comes from the therapist and shows
+in „Kalendář" (see „Calendar", therapy visit day).
 
 When the therapist ends the therapy, the plan disappears from the app and the parent sees
 a short message: „Program máte odcvičený. Další postup proberte se svým terapeutem."
@@ -480,3 +579,7 @@ are placeholders from Pexels (author Ivan S) and will be replaced.
   consent.
 - Phase 2: backend, auth provider, video hosting, and what gamification will look like. It has to fit the
   calm tone of the app.
+- Phase 2, data sync (noted 2026-11-14): instead of hand-written sync, consider a
+  ready-made local-first library that keeps the data on the phone and syncs it with the
+  backend: TinyBase, Legend-State, or Expo SQLite with Drizzle. Only `storage/records.js`
+  should change; the screens stay as they are.

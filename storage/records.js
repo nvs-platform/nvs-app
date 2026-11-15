@@ -1,15 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
+// Development only (see data/testData.js); delete before release
+import { testExerciseRecords, testNotes } from '../data/testData'
 
 // The name of the "drawer" where the exercise records are saved
 const EXERCISE_RECORDS_KEY = 'exerciseRecords'
 // Until the parent can switch series („Vaše cesta"), everybody is in series 1
 const CURRENT_SERIES = 1
-// Mock records so Home and the calendar aren't empty while testing. Delete later.
-// They are never saved, so the reset doesn't delete them.
-const MOCK_EXERCISE_RECORDS = [
-  { date: '2026-11-05', series: 1 },
-  { date: '2026-11-06', series: 1 },
-]
 
 // Only the records really saved on the device
 const getSavedRecords = async () => {
@@ -20,11 +16,11 @@ const getSavedRecords = async () => {
   return JSON.parse(json)
 }
 
-// Saved records plus mock records,
+// Saved records plus test records,
 // for example [{ date: '2026-11-08', series: 1 }]
 export const getExerciseRecords = async () => {
   const savedRecords = await getSavedRecords()
-  return [...MOCK_EXERCISE_RECORDS, ...savedRecords]
+  return [...testExerciseRecords, ...savedRecords]
 }
 
 // Only the records of the series the family does now (for Home)
@@ -68,34 +64,19 @@ const NOTES_KEY = 'notes'
 export const getNotes = async () => {
   const json = await AsyncStorage.getItem(NOTES_KEY)
   if (json === null) {
-    return []
+    // Development only: no notes saved yet (first start, or after the dev reset),
+    // so start with the test notes from data/testData.js. Before release: return []
+    const startNotes = testNotes.map((note, index) => ({
+      id: `test-${index}`,
+      date: note.date,
+      text: note.text,
+      label: note.label,
+      discussed: false,
+    }))
+    await AsyncStorage.setItem(NOTES_KEY, JSON.stringify(startNotes))
+    return startNotes
   }
-  // Old notes (one per day, saved by saveNote) have no id and no „probráno".
-  // They get them here; the old model had one note per day, so the date makes the id unique
-  return JSON.parse(json).map((note) => ({
-    ...note,
-    id: note.id || `old-${note.date}`,
-    discussed: note.discussed || false,
-  }))
-}
-
-// Saves the note for one day. If the day already has a note, its text is replaced
-export const saveNote = async (date, text) => {
-  const notes = await getNotes()
-  const existingNote = notes.find((note) => note.date === date)
-  if (existingNote) {
-    existingNote.text = text
-  } else {
-    notes.push({ date: date, text: text })
-  }
-  await AsyncStorage.setItem(NOTES_KEY, JSON.stringify(notes))
-}
-
-// Deletes the note for one day
-export const deleteNote = async (date) => {
-  const notes = await getNotes()
-  const remainingNotes = notes.filter((note) => note.date !== date)
-  await AsyncStorage.setItem(NOTES_KEY, JSON.stringify(remainingNotes))
+  return JSON.parse(json)
 }
 
 // Saves several new notes at once (one for each filled tab in the notes panel)

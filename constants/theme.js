@@ -11,6 +11,8 @@ export const colors = {
     // Lighter sage for soft borders, e.g. today's row on Home
     secondarySoft: '#B4C0AC',
     tertiary: '#E9B69A',
+    // Darker apricot for icons on pinkSurface (tertiary is too pale there: 1.5 : 1, this 3.3 : 1)
+    tertiaryStrong: '#B5714F',
     background: '#FFFFFF',
     card: '#FFFDF8',
     mutedSurface: '#E8EDE3',
@@ -20,8 +22,11 @@ export const colors = {
     text: '#303F49',
     textAlt: '#42483E',
     onPrimary: '#FFFFFF',
+    onPrimarySoft: 'rgba(255,255,255,0.22)',
     error: '#BA1A1A',
     hairline: 'rgba(120,138,109,0.15)',
+    // Light grey border of the note field, softer than a dark outline
+    fieldBorder: '#D3D7DB',
     // Soft shadow under floating cards, e.g. the note menu
     shadow: 'rgba(48,63,73,0.2)',
     overlay: 'rgba(255,255,255,0.7)',
@@ -48,6 +53,7 @@ export const colors = {
     secondary: '#9BAD8F',
     secondarySoft: '#5F6E57',
     tertiary: '#D9A488',
+    tertiaryStrong: '#D9A488',
     background: '#1C1F1D',
     card: '#262A27',
     mutedSurface: '#2F3530',
@@ -57,8 +63,10 @@ export const colors = {
     text: '#EDEAE3',
     textAlt: '#C9CCC2',
     onPrimary: '#0F2B33',
+    onPrimarySoft: 'rgba(15,43,51,0.22)',
     error: '#FFB4AB',
     hairline: 'rgba(155,173,143,0.2)',
+    fieldBorder: 'rgba(237,234,227,0.25)',
     shadow: 'rgba(0,0,0,0.5)',
     overlay: 'rgba(28,31,29,0.7)',
     glass: 'rgba(28,31,29,0.85)',

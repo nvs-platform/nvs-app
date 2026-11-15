@@ -5,9 +5,11 @@ import { useColors, typography, radius } from '../constants/theme'
 import { clearExerciseRecords, clearNotes } from '../storage/records'
 
 // Development only: small round button in the tabs header, next to the settings.
-// It deletes the saved exercise records (the mock ones in storage/records.js stay) and the notes
-// and opens Home again. On purpose an exception to "components don't touch storage":
-// everything is in this one file, so it's easy to delete before release.
+// It brings back the starting state: deletes the saved exercise records (the test
+// ones stay, they are never saved) and the notes (the next read starts again with the
+// test notes from data/testData.js), then opens Home again.
+// On purpose an exception to "components don't touch storage": everything is in this
+// one file, so it's easy to delete before release.
 const DevButton = () => {
   const palette = useColors()
   const styles = getStyles(palette)
@@ -32,7 +34,7 @@ const DevButton = () => {
       onPress={resetRecords}
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}
       accessibilityRole="button"
-      accessibilityLabel="Vývoj: vymazat záznamy cvičení a poznámky"
+      accessibilityLabel="Vývoj: vrátit testovací data"
     >
       <Skull size={14} color={palette.background} strokeWidth={2} />
       <Text style={styles.label}>dev</Text>
