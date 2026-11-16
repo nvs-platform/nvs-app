@@ -1,7 +1,20 @@
-import { Keyboard, Pressable, ScrollView, StyleSheet, View } from 'react-native'
-import { useColors, spacing, typography, radius } from '../../constants/theme'
+import {
+  Dimensions,
+  Keyboard,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native'
+import {
+  useColors,
+  fonts,
+  spacing,
+  typography,
+  radius,
+} from '../../constants/theme'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useFocusEffect } from 'expo-router'
+import { useFocusEffect, useNavigation } from 'expo-router'
 import { format } from 'date-fns'
 import { ChevronDown, ChevronUp, Plus } from 'lucide-react-native'
 
@@ -94,20 +107,24 @@ const NotesScreen = () => {
   const today = format(new Date(), 'yyyy-MM-dd')
 
   // Keeping the writing card above the keyboard. Android changes the visible height
-  // twice (the keyboard, then the hidden tab bar), and on some phones the window
-  // doesn't shrink at all, so the screen moves the list itself, smoothly.
+  // (the keyboard, the tab bar), and on some phones the window doesn't shrink at all,
+  // so the screen moves the list itself, smoothly.
   const scrollRef = useRef(null)
   // Where each card is in the list: { y, height } by label
   const cardLayouts = useRef({})
   const scrollY = useRef(0)
   const viewHeight = useRef(0)
-  // The card to keep in view (from the tap on its circle until its field closed)
+  // The card to keep in view (from the tap on its circle or note until the parent
+  // scrolls by hand)
   const activeLabel = useRef(null)
   // How much of the list the keyboard covers when the window doesn't shrink
   const [keyboardOverlap, setKeyboardOverlap] = useState(0)
   const listTop = useRef(0)
   // The keyboard's top edge on the screen (null = no keyboard)
   const keyboardTop = useRef(null)
+  // Where the keyboard's top edge was last time (a guess before the first time: a
+  // keyboard takes about 40 % of the screen)
+  const lastKeyboardTop = useRef(Dimensions.get('window').height * 0.6)
 
   // The list's bottom edge against the keyboard's top edge. 0 when the window shrank
   // for the keyboard (then the keyboard covers nothing)
@@ -122,7 +139,7 @@ const NotesScreen = () => {
       return
     }
     const visibleHeight = viewHeight.current - overlap
-    const cardBottom = card.y + card.height + spacing.sm
+    const cardBottom = card.y + card.height + KEYBOARD_GAP
     if (cardBottom > scrollY.current + visibleHeight) {
       scrollRef.current?.scrollTo({
         y: cardBottom - visibleHeight,
@@ -136,6 +153,7 @@ const NotesScreen = () => {
   useEffect(() => {
     const show = Keyboard.addListener('keyboardDidShow', (event) => {
       keyboardTop.current = event.endCoordinates.screenY
+      lastKeyboardTop.current = event.endCoordinates.screenY
       const overlap = measureOverlap()
       setKeyboardOverlap(overlap)
       keepCardInView(overlap)
@@ -150,10 +168,28 @@ const NotesScreen = () => {
     }
   })
 
+  // Moving the list before the keyboard comes, to where the card will be above it.
+  // Then the keyboard doesn't push the list late and nothing jerks
+  const scrollAboveKeyboard = (label) => {
+    const card = cardLayouts.current[label]
+    if (!card) {
+      return
+    }
+    const visibleHeight = lastKeyboardTop.current - listTop.current
+    const cardBottom = card.y + card.height + KEYBOARD_GAP
+    if (cardBottom > scrollY.current + visibleHeight) {
+      scrollRef.current?.scrollTo({
+        y: cardBottom - visibleHeight,
+        animated: true,
+      })
+    }
+  }
+
   // The plus circle: opens the field in this card, empty
   const startWriting = (label) => {
     setNewText('')
     activeLabel.current = label
+    scrollAboveKeyboard(label)
     setWritingLabel(label)
   }
 
@@ -165,7 +201,7 @@ const NotesScreen = () => {
     loadNotes()
   }
 
-  // Plus or Enter: saves the note, the field stays open for the next one
+  // Enter: saves the note, the field stays open for the next one
   const addNoteHere = () => {
     const text = newText.trim()
     if (text === '') {
@@ -177,6 +213,19 @@ const NotesScreen = () => {
 
   // A field that is shrinking back into the circle (it stays until it's small)
   const [closingLabel, setClosingLabel] = useState(null)
+
+  // The tab bar hides while the parent writes or edits, already before the keyboard
+  // comes. Otherwise it rides up on the keyboard and only then hides (tabBarHideOnKeyboard
+  // waits for the keyboard), and the screen jumps. It comes back when the field closed.
+  const navigation = useNavigation()
+  const isTyping =
+    writingLabel !== null || closingLabel !== null || editingId !== null
+  useEffect(() => {
+    navigation.setOptions({
+      // undefined = back to the tab bar's own style from app/(tabs)/_layout.jsx
+      tabBarStyle: isTyping ? { display: 'none' } : undefined,
+    })
+  }, [isTyping])
 
   // Leaving the field: text left in it is saved too, then the field shrinks back
   // into the plus circle
@@ -198,23 +247,6 @@ const NotesScreen = () => {
 
   const isCollapsed = (label) => collapsedLabels.includes(label)
 
-  // The apricot plus circle that opens the field in a card
-  const renderAddCircle = (label) => (
-    <Pressable
-      onPress={() => startWriting(label)}
-      hitSlop={6}
-      accessibilityRole="button"
-      accessibilityLabel={`Přidat poznámku: ${label}`}
-      style={({ pressed }) => [
-        styles.addCircle,
-        { backgroundColor: palette.pinkSurface, borderColor: palette.tertiary },
-        pressed && { opacity: 0.7 },
-      ]}
-    >
-      <Plus size={20} color={palette.tertiaryStrong} />
-    </Pressable>
-  )
-
   const toggleCard = (label) => {
     if (isCollapsed(label)) {
       setCollapsedLabels(collapsedLabels.filter((item) => item !== label))
@@ -227,24 +259,41 @@ const NotesScreen = () => {
     <ThemedView style={styles.container}>
       <ScrollView
         ref={scrollRef}
-        // Room to scroll the last card above a keyboard that covers the list
+        // Room under the last card, always there (about the keyboard's height): the
+        // last cards can then move up before the keyboard comes, like the others.
+        // It never changes at a tap, so nothing jumps
         contentContainerStyle={[
           styles.content,
-          { paddingBottom: keyboardOverlap },
+          {
+            paddingBottom: Math.max(
+              keyboardOverlap,
+              Dimensions.get('window').height * 0.4,
+            ),
+          },
         ]}
         scrollEventThrottle={16}
+        // The card stays „active" after its field closed, so it stays in view when the
+        // tab bar comes back. Once the parent scrolls by hand, the screen lets go
+        onScrollBeginDrag={() => {
+          if (writingLabel === null && editingId === null) {
+            activeLabel.current = null
+          }
+        }}
         onScroll={(event) => {
           scrollY.current = event.nativeEvent.contentOffset.y
         }}
-        // The visible height changes with the keyboard and the tab bar: keep the
-        // writing card in view every time
+        // The visible height changes with the keyboard and the tab bar. While opening,
+        // the list already moved at the tap, so it doesn't move again; after closing
+        // (the tab bar comes back) keep the card in view
         onLayout={(event) => {
           viewHeight.current = event.nativeEvent.layout.height
           scrollRef.current?.measureInWindow((x, y) => {
             listTop.current = y
             const overlap = measureOverlap()
             setKeyboardOverlap(overlap)
-            keepCardInView(overlap)
+            if (writingLabel === null && editingId === null) {
+              keepCardInView(overlap)
+            }
           })
         }}
       >
@@ -272,19 +321,14 @@ const NotesScreen = () => {
               onLayout={(event) => {
                 const { y, height } = event.nativeEvent.layout
                 cardLayouts.current[section.title] = { y, height }
-                // The writing card grows (the field opens): keep it in view
-                if (activeLabel.current === section.title) {
-                  keepCardInView()
-                }
               }}
             >
               {isEmpty ? (
-                // Empty card: one row, the title and the plus circle, no chevron
-                <View style={[styles.labelHeader, styles.emptyHeader]}>
+                // Empty card: only the title, no chevron (nothing to collapse)
+                <View style={styles.labelHeader}>
                   <ThemedText style={styles.labelTitle} title={true}>
                     {section.title}
                   </ThemedText>
-                  {!showField && renderAddCircle(section.title)}
                 </View>
               ) : (
                 <Pressable
@@ -312,50 +356,74 @@ const NotesScreen = () => {
                     note={note}
                     onToggle={() => toggleDiscussed(note.id)}
                     isEditing={note.id === editingId}
-                    onStartEditing={() => setEditingId(note.id)}
+                    onStartEditing={() => {
+                      // Editing a note: keep its card above the keyboard too
+                      activeLabel.current = section.title
+                      scrollAboveKeyboard(section.title)
+                      setEditingId(note.id)
+                    }}
                     onFinishEditing={(text) => finishEditing(note, text)}
                     onDelete={() => deleteNote(note.id)}
                   />
                 ))}
 
-              {/* Add where the note will end up: the card is the label. The field
-                grows out of the circle, its plus is in the same spot */}
-              {showField ? (
-                <View>
-                  <NoteField
-                    value={isWriting ? newText : ''}
-                    onChangeText={setNewText}
-                    // Enter: saves, the field stays open for the next note
-                    onAdd={addNoteHere}
-                    // The plus: hides the keyboard, so the field loses the cursor and
-                    // onBlur saves and closes it
-                    onPlus={Keyboard.dismiss}
-                    onBlur={stopWriting}
-                    autoFocus={true}
-                    grow={true}
-                    open={isWriting}
-                    // Clears only this card, in case another one is closing now
-                    onClosed={() => {
-                      setClosingLabel((label) =>
-                        label === section.title ? null : label,
-                      )
-                      if (activeLabel.current === section.title) {
-                        activeLabel.current = null
-                      }
-                    }}
-                    // In an empty card the circle is in the title row: the small
-                    // field slides down from there first
-                    dropIn={isEmpty}
-                    accessibilityLabel={`Nová poznámka: ${section.title}`}
-                  />
+              {/* Add where the note will end up: the card is the label. In every card
+                  (empty ones too) the circle sits in its own row under the title or
+                  the notes, and the field grows out of it in the same row */}
+              {!collapsed && (
+                <View style={styles.addCircleRow}>
+                  {/* An empty card says so quietly; it stays, and the growing field
+                      slides over it */}
+                  {isEmpty && (
+                    <ThemedText
+                      style={[styles.emptyText, { color: palette.textAlt }]}
+                    >
+                      Zatím tu nic není
+                    </ThemedText>
+                  )}
+                  {showField ? (
+                    // Lies over the row, so it grows over the text
+                    <View style={styles.fieldOverRow}>
+                      <NoteField
+                        value={isWriting ? newText : ''}
+                        onChangeText={setNewText}
+                        // Enter: saves, the field stays open for the next note
+                        onAdd={addNoteHere}
+                        // The plus: hides the keyboard, so the field loses the
+                        // cursor and onBlur saves and closes it
+                        onPlus={Keyboard.dismiss}
+                        onBlur={stopWriting}
+                        autoFocus={true}
+                        grow={true}
+                        open={isWriting}
+                        // Clears only this card, in case another one is closing now
+                        onClosed={() =>
+                          setClosingLabel((label) =>
+                            label === section.title ? null : label,
+                          )
+                        }
+                        accessibilityLabel={`Nová poznámka: ${section.title}`}
+                      />
+                    </View>
+                  ) : (
+                    <Pressable
+                      onPress={() => startWriting(section.title)}
+                      hitSlop={6}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Přidat poznámku: ${section.title}`}
+                      style={({ pressed }) => [
+                        styles.addCircle,
+                        {
+                          backgroundColor: palette.pinkSurface,
+                          borderColor: palette.tertiary,
+                        },
+                        pressed && { opacity: 0.7 },
+                      ]}
+                    >
+                      <Plus size={20} color={palette.tertiaryStrong} />
+                    </Pressable>
+                  )}
                 </View>
-              ) : (
-                !isEmpty &&
-                !collapsed && (
-                  <View style={styles.addCircleRow}>
-                    {renderAddCircle(section.title)}
-                  </View>
-                )
               )}
             </View>
           )
@@ -368,6 +436,11 @@ const NotesScreen = () => {
 }
 
 export default NotesScreen
+
+// Room between the bottom of the writing card and the keyboard. The keyboard's and
+// the list's positions on the screen differ by about the status bar, so a small gap
+// let the bottom fields touch the keyboard (seen on the phone and in the emulator)
+const KEYBOARD_GAP = spacing.xl + spacing.md
 
 const styles = StyleSheet.create({
   container: {
@@ -397,15 +470,27 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 22,
   },
-  // Keeps the empty card's row as tall as the circle, so it doesn't jump when the
-  // circle hides
-  emptyHeader: {
-    minHeight: 36,
-  },
-  // The plus circle sits where the field's plus will be: 48 px row
+  // The circle's row is as tall as the field (48), so the card doesn't change height
+  // when the field grows out of the circle
   addCircleRow: {
     minHeight: 48,
-    alignItems: 'flex-end',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+  },
+  // Takes the free space on the left, so the plus stays on the right
+  emptyText: {
+    ...typography.bodySm,
+    fontFamily: fonts.italic,
+    flex: 1,
+  },
+  // The field lies over the whole row (over the text too) and grows to the left
+  fieldOverRow: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
     justifyContent: 'center',
   },
   // The same right edge in every card, and the same as the plus inside the field

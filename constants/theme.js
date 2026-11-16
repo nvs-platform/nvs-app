@@ -101,6 +101,8 @@ export const fonts = {
   semiBold: 'NunitoSans_600SemiBold',
   bold: 'NunitoSans_700Bold',
   extraBold: 'NunitoSans_800ExtraBold',
+  // Quiet hints only (an empty notes card)
+  italic: 'NunitoSans_400Regular_Italic',
 }
 
 export const typography = {

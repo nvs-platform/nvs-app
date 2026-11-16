@@ -14,6 +14,7 @@ import {
   NunitoSans_600SemiBold,
   NunitoSans_700Bold,
   NunitoSans_800ExtraBold,
+  NunitoSans_400Regular_Italic,
 } from '@expo-google-fonts/nunito-sans'
 
 const RootLayout = () => {
@@ -26,6 +27,8 @@ const RootLayout = () => {
     NunitoSans_700Bold,
     // Only for the big title on the „Hotovo" screen
     NunitoSans_800ExtraBold,
+    // Only for quiet hints, e.g. „Zatím tu nic není" in an empty notes card
+    NunitoSans_400Regular_Italic,
   })
 
   // Wait until the fonts are loaded, so the text doesn't start in the system font

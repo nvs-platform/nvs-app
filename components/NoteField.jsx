@@ -28,10 +28,6 @@ const NoteField = ({
   // Growing fields only: false = shrink back into the circle, then call onClosed
   open = true,
   onClosed,
-  // true = the circle was in the row above (an empty card's title row): the field's
-  // row opens from 0 height first, so the small field slides down from the circle
-  // and the content under the card moves smoothly, then it grows
-  dropIn = false,
 }) => {
   const palette = useColors()
   // The border is darker while the field has the cursor
@@ -40,8 +36,6 @@ const NoteField = ({
   // The growing: 0 = as small as the circle, 1 = the full width
   const [fullWidth, setFullWidth] = useState(0)
   const progress = useRef(new Animated.Value(grow ? 0 : 1)).current
-  // The drop: 0 = the row is low (field up at the circle), 1 = full height
-  const drop = useRef(new Animated.Value(grow && dropIn ? 0 : 1)).current
 
   // Without animation for people who turned motion off in the phone settings.
   // Asked once at the start, so the growing can begin right after the first layout
@@ -51,8 +45,6 @@ const NoteField = ({
       reduceMotion.current = enabled
     })
   }, [])
-
-  const inputRef = useRef(null)
 
   // One step of the animation; 0 ms for people who turned motion off
   const animate = (value, toValue, duration) =>
@@ -64,28 +56,24 @@ const NoteField = ({
       useNativeDriver: false,
     })
 
-  // Opening: drop (if the circle was higher), grow, then the cursor. The keyboard
-  // comes last, otherwise the list jumps and the growing isn't seen.
-  // Closing: shrink into the circle, rise back (if it came from higher), then tell
-  // the screen it can remove the field
+  const inputRef = useRef(null)
+
+  // Opening: wait until the list's scroll has finished (a cursor that comes during
+  // the scroll is dropped by Android), then the cursor comes and the field grows.
+  // Closing: shrink into the circle, then tell the screen it can remove the field
   useEffect(() => {
     if (!grow || fullWidth === 0) {
       return
     }
     if (open) {
-      Animated.sequence([
-        animate(drop, 1, 200),
-        animate(progress, 1, 600),
-      ]).start(() => {
+      Animated.delay(250).start(() => {
         if (autoFocus) {
           inputRef.current?.focus()
         }
+        animate(progress, 1, 600).start()
       })
     } else {
-      Animated.sequence([
-        animate(progress, 0, 400),
-        animate(drop, dropIn ? 0 : 1, 200),
-      ]).start(({ finished }) => {
+      animate(progress, 0, 400).start(({ finished }) => {
         // Only a closing that really ended removes the field
         if (finished) {
           onClosed?.()
@@ -112,22 +100,11 @@ const NoteField = ({
       }
     : { alignSelf: 'stretch' }
 
-  // The row's height for the drop: the field sits at its bottom, so while the row
-  // opens the field slides down from the row above
-  const dropStyle = grow &&
-    dropIn && {
-      height: drop.interpolate({
-        inputRange: [0, 1],
-        outputRange: [DROP_START_HEIGHT, DROP_ROW_HEIGHT],
-      }),
-      justifyContent: 'flex-end',
-    }
-
   return (
     // The outer row measures the full width; the field is pinned to the right, so
     // it grows to the left and the plus stays in place
-    <Animated.View
-      style={[styles.outer, dropStyle]}
+    <View
+      style={styles.outer}
       onLayout={(event) => setFullWidth(event.nativeEvent.layout.width)}
     >
       <Animated.View
@@ -151,7 +128,7 @@ const NoteField = ({
           onSubmitEditing={onAdd}
           submitBehavior="submit"
           returnKeyType="done"
-          // A growing field gets the cursor after the growing (see above)
+          // A growing field gets the cursor later (see above)
           autoFocus={autoFocus && !grow}
           onFocus={() => setFocused(true)}
           onBlur={() => {
@@ -182,7 +159,7 @@ const NoteField = ({
           <Plus size={20} color={palette.tertiaryStrong} />
         </Pressable>
       </Animated.View>
-    </Animated.View>
+    </View>
   )
 }
 
@@ -191,12 +168,6 @@ export default NoteField
 // Where the growing starts: the plus circle (36) with the field's right padding and
 // border around it
 const START_WIDTH = 46
-
-// The drop row in an empty card: the 48 px field and an 8 px gap above it
-const DROP_ROW_HEIGHT = 56
-// At the start the small field is centred on the circle in the 36 px title row
-// above: its 48 px bottom edge 6 px under that row (18 + 24 = 36 + 6)
-const DROP_START_HEIGHT = 6
 
 const styles = StyleSheet.create({
   outer: {
