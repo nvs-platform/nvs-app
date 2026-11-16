@@ -30,11 +30,6 @@
       "expo-image"
     ],
     "extra": {
-      "router": {
-        "asyncRoutes": {
-          "web": true
-        }
-      },
       "eas": {
         "projectId": "e0ec55df-2d75-4c2b-a7c7-239d82217440"
       }
