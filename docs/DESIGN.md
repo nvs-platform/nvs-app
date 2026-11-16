@@ -315,7 +315,7 @@ the back arrow on detail screens, and the headerless exercise player.
 - **Calendar day card:** small date (only the date, e.g. „20. listopadu": no weekday, no
   „dnes"), then the status in bold 19 px. The same layout and the same height in every
   state (`minHeight`), so the card never jumps when the parent taps another day. As
-  little text as possible. States (agreed 2026-11-15, not built yet):
+  little text as possible. States (agreed 2026-11-15, built 2026-11-16):
   - **exercised** (past or today): `mutedSurface` (soft green) fill, the same color as
     its marker in the month grid, status „Odcvičeno", and a big `Check` watermark;
   - **past day without a record:** card fill, status „Bez záznamu" (the parent can still
@@ -325,15 +325,17 @@ the back arrow on detail screens, and the headerless exercise player.
     watermark. On purpose the only empty state with an icon: it has no text, so the
     icon fills the space; the past day has its status and doesn't need one.
 
-  **Watermark:** a big Lucide icon (about 110 px) at the right edge, vertically
+  **Watermark:** a big Lucide icon (96 px) at the right edge, vertically
   centred, cut off by the card edge (`overflow: 'hidden'`). It lies **behind** the text
-  (first in the JSX), so the date and status always stay on top and readable. Color
-  only a step away from the card: `cardWatermark` on the card fill, `mutedWatermark` on
-  the soft green (a step darker in light mode, a step lighter in dark mode).
-  `absoluteStrokeWidth` (or `strokeWidth={1}`), otherwise the line grows with the icon
-  and looks heavy. Decoration only: `accessible={false}`, the screen reader reads just
-  the date and the status. Check the contrast on a real phone: too faint vanishes,
-  too dark fights the text.
+  (first in the JSX), so the date and status always stay on top and readable. Colors
+  from the mockup (2026-11-16): `cardWatermark` (= beige `#E8E1D5`) on the card fill,
+  `mutedWatermark` (a darker sage `#D3DCC9`) on the soft green. The default Lucide
+  stroke (a thick line, as in the mockup). Decoration only: hidden from the screen
+  reader (`importantForAccessibility="no-hide-descendants"`,
+  `accessibilityElementsHidden`) and `pointerEvents="none"`, so the screen reader reads
+  just the date and the status.
+  **Border:** the states with the card fill have a 1 px `beige` border; the exercised
+  card has none (its border is the same soft green as its fill).
 - **Calendar note invitation** (agreed 2026-11-14, variant A with the text of D): only on
   an exercised day, 12 px under the day card. A `greySurface` card, 20 px radius, no
   border, `md` (16 px) padding, the same as the label cards in „Poznámky", so the parent

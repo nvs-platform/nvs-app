@@ -16,6 +16,9 @@ export const colors = {
     background: '#FFFFFF',
     card: '#FFFDF8',
     mutedSurface: '#E8EDE3',
+    // Big faint icons behind the text of the calendar day card, a step darker than their card
+    cardWatermark: '#E8E1D5',
+    mutedWatermark: '#D3DCC9',
     beige: '#E8E1D5',
     greySurface: '#F1F2F3',
     pinkSurface: '#F8E8E4',
@@ -57,6 +60,8 @@ export const colors = {
     background: '#1C1F1D',
     card: '#262A27',
     mutedSurface: '#2F3530',
+    cardWatermark: '#3A3630',
+    mutedWatermark: '#3F4840',
     beige: '#3A3630',
     greySurface: '#2A2D2E',
     pinkSurface: '#3A2F2D',

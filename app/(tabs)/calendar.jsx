@@ -28,7 +28,7 @@ import {
   deleteNoteById,
   updateNote,
 } from '../../storage/records'
-import { Plus, NotebookPen } from 'lucide-react-native'
+import { Plus, NotebookPen, Check, Sunrise } from 'lucide-react-native'
 
 const CalendarScreen = () => {
   const palette = useColors()
@@ -67,6 +67,19 @@ const CalendarScreen = () => {
       : ''
 
   const isExercised = exercisedDates.includes(selectedDate)
+  // 'yyyy-MM-dd' texts compare like dates, so < and > tell past and future
+  const today = format(new Date(), 'yyyy-MM-dd')
+  const isFuture = selectedDate > today
+
+  let dayStatus = ''
+  if (isExercised) {
+    dayStatus = 'Odcvičeno'
+  } else if (selectedDate < today) {
+    dayStatus = 'Bez záznamu'
+  } else if (selectedDate === today) {
+    dayStatus = 'Zatím bez záznamu'
+  }
+
   const dayNotes = notes.filter((note) => note.date === selectedDate)
   const saveNotes = async (newNotes) => {
     await addNotes(
@@ -127,11 +140,47 @@ const CalendarScreen = () => {
             {/* Card 1: the date and whether there was an exercise.
                 Exercised days get the same soft green as their circle in the calendar. */}
             <ThemedCard
-              style={isExercised && { backgroundColor: palette.mutedSurface }}
+              style={[
+                styles.dayCard,
+                { borderColor: palette.beige },
+                isExercised && {
+                  backgroundColor: palette.mutedSurface,
+                  borderColor: palette.mutedSurface,
+                },
+              ]}
             >
+              {/* Watermark: first in the JSX, so it lies behind the text.
+                  Only decoration, the screen reader reads just the date and the status. */}
+              {(isExercised || isFuture) && (
+                <View
+                  style={styles.watermark}
+                  pointerEvents="none"
+                  importantForAccessibility="no-hide-descendants"
+                  accessibilityElementsHidden={true}
+                >
+                  {isExercised ? (
+                    <Check
+                      size={96}
+                      color={palette.mutedWatermark}
+                    />
+                  ) : (
+                    <Sunrise
+                      size={96}
+                      color={palette.cardWatermark}
+                    />
+                  )}
+                </View>
+              )}
               <ThemedText style={styles.dayDate}>{selectedLabel}</ThemedText>
-              <ThemedText style={styles.dayStatus} title={true}>
-                {isExercised ? 'Odcvičeno' : 'Zatím bez záznamu'}
+              {/* Always rendered, also empty on a future day, so the card has the same
+                  height in every state even with a bigger system font */}
+              <ThemedText
+                style={styles.dayStatus}
+                title={true}
+                importantForAccessibility={dayStatus === '' ? 'no' : 'auto'}
+                accessibilityElementsHidden={dayStatus === ''}
+              >
+                {dayStatus === '' ? ' ' : dayStatus}
               </ThemedText>
             </ThemedCard>
             <Spacer height={12} />
@@ -196,13 +245,27 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.screen,
     paddingBottom: 24,
   },
+  // The same height in every state, so the card doesn't jump when another day is tapped.
+  // overflow: 'hidden' cuts the watermark off at the card edge.
+  dayCard: {
+    minHeight: 100,
+    overflow: 'hidden',
+    borderWidth: 1,
+  },
+  // Big icon at the right edge, vertically centred, partly outside the card
+  watermark: {
+    position: 'absolute',
+    right: -spacing.lg,
+    top: 0,
+    bottom: 0,
+    justifyContent: 'center',
+  },
   dayDate: {
     fontSize: 15,
   },
   dayStatus: {
+    ...typography.headlineSm,
     fontFamily: fonts.bold,
-    fontSize: 19,
-    lineHeight: 26,
   },
   title: {
     ...typography.headlineLg,

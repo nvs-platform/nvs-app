@@ -225,8 +225,8 @@ and „Hotovo", not Home. Top to bottom:
 - Today is highlighted subtly. Days with recorded exercise get a soft green marker.
   A marker for days with notes is postponed (it needs a custom day component).
 - **Selected-date panel**: the day card has the date in small text (for example
-  „12. října") and the status in bold, larger text. Agreed 2026-11-15 (not built yet;
-  look in DESIGN.md „Calendar day card"), as little text as possible, no weekday:
+  „12. října") and the status in bold, larger text. Agreed 2026-11-15, built 2026-11-16 (look
+  in DESIGN.md „Calendar day card"), as little text as possible, no weekday:
   - exercised day: „Odcvičeno" (card in the same soft green as the calendar marker,
     with a big faint checkmark)
   - past day without a record: „Bez záznamu". Neutral on purpose: the parent can still
