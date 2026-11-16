@@ -175,9 +175,13 @@ and „Hotovo", not Home. Top to bottom:
 - One icon never has two meanings across the app: the pencil means notes, the plus means
   "add something". That's why the manual record uses the calendar-plus icon, not a pencil.
 - Later: the „Vaše cesta" screen, including how the parent moves to the next series.
-- **Menu:** a **bottom tab bar** with 5 tabs: **Domů · Kalendář · Poznámky · Průvodce ·
-  Profil**. The exercise library is not a tab; it opens from „Průvodce". The tab bar is for
-  switching screens only; actions like „Cvičíme dnes" stay on the screen.
+- **Menu:** a **bottom tab bar** with 4 tabs: **Domů · Kalendář · Poznámky · Průvodce**,
+  shaped as a floating pill with icons only; the active tab shows its label (look in
+  [DESIGN.md](DESIGN.md), „Navigation and headers"). The exercise library is not a tab; it
+  opens from „Průvodce". The tab bar is for switching screens only; actions like „Cvičíme
+  dnes" stay on the screen. The „Profil" tab was removed on 2026-11-15: it was meant for
+  the therapist, who comes in phase 2. Its content will live in Nastavení (see „Více"
+  below).
 - **Settings are not a tab.** A three-dots icon on the right of the header (shared by all tabs) opens the
   „Více" menu (see below). On the left of the header is the avatar (the cat).
 - The welcome screen and the exercise player do not show the tab bar.
@@ -221,8 +225,17 @@ and „Hotovo", not Home. Top to bottom:
 - Today is highlighted subtly. Days with recorded exercise get a soft green marker.
   A marker for days with notes is postponed (it needs a custom day component).
 - **Selected-date panel**: the day card has the date in small text (for example
-  „12. října") and the status in bold, larger text: „Odcvičeno" (card in the same soft
-  green as the calendar marker) or „Zatím bez záznamu" (neutral card).
+  „12. října") and the status in bold, larger text. Agreed 2026-11-15 (not built yet;
+  look in DESIGN.md „Calendar day card"), as little text as possible, no weekday:
+  - exercised day: „Odcvičeno" (card in the same soft green as the calendar marker,
+    with a big faint checkmark)
+  - past day without a record: „Bez záznamu". Neutral on purpose: the parent can still
+    record the day afterwards, so „Den odpočinku" or „V tento den jste necvičili" would
+    be wrong or sound like a failure.
+  - today without a record: „Zatím bez záznamu" („zatím", because today can still come)
+  - future day: no status, only the date and a big faint sunrise icon. There is nothing
+    to say about a day that hasn't come, and a text like „Plánováno" would turn the
+    calendar into a schedule.
 - **Invitation to notes** (agreed 2026-11-08): this is the main place where notes are
   written, right after exercising. Notes can also be added in the „Poznámky" tab (changed
   2026-11-14, see „Notes").
@@ -314,8 +327,9 @@ the app never asks the parent to write how the exercise went.
   line „Poznámky vidíte jen vy." Each label has its own card: „Obecně" first, then the
   exercises in program order. **Every label always has a card, also an empty one**
   (changed 2026-11-14), so the parent sees ready categories to write into; an empty card
-  is one row: its title and the apricot plus circle on the right, level with the title,
-  with no chevron (there is nothing to collapse). The title of a card with notes is the
+  has its title with no chevron (there is nothing to collapse) and under it the quiet
+  line „Zatím tu nic není" with the plus circle on the right. The title of a card with
+  notes is the
   label name with a chevron on the right; a tap anywhere on the title collapses or
   expands the card (all cards start expanded; the app doesn't remember it yet). Under the
   title, one row per note, with no dividing lines: a round checkbox („probráno", the
@@ -327,11 +341,12 @@ the app never asks the parent to write how the exercise went.
   tab has its own place in the tab bar, so the parent expects to add there too (for
   example a question that comes up in the evening or on the way to the therapist). The
   rule from well-made list apps: **add where the note will end up.** At the bottom right
-  of every card only a small apricot circle with a plus (the same one as in the notes
-  panel, no text). A tap grows it to the left into the same field as in the notes
-  panel, with the cursor in it; the plus stays where it was and now adds the note. The
-  page scrolls so the card stays
-  above the keyboard. No label chips: the card is the label. **Enter** adds the note
+  of every card (empty ones too, in their own row) only a small apricot circle with a
+  plus (the same one as in the notes panel, no text). A tap grows it to the left into
+  the same field as in the notes panel, with the cursor in it; the plus stays where it
+  was and now adds the note. In an empty card the field slides over „Zatím tu nic
+  není". The page scrolls so the card stays above the keyboard, and the tab bar hides
+  while the parent writes. No label chips: the card is the label. **Enter** adds the note
   and the field stays open for the next one (several notes in a row, like a shopping
   list). **The plus** saves the note and closes the field with the keyboard (decided
   2026-11-14: the parent often adds one note, or goes on in another card). A tap
@@ -471,6 +486,10 @@ links, without the tab bar. More items may be added later.
   inactive when reminders are off.
 - **Nastavení:** in phase 1 it is almost empty. In phase 2 it holds **Můj účet**: the
   signed-in e-mail, „Údaje účtu", „Změna hesla", „Odhlásit se".
+  **The profile also ends up here** (agreed 2026-11-15): whatever the removed „Profil" tab
+  was meant to hold (the therapist part in phase 2) goes into Nastavení, not into a tab
+  and not into „Průvodce", which stays a general encyclopedia. Switching between child
+  profiles stays on the avatar in the header.
 - **O aplikaci:** „O aplikaci Hravé reflexy", „Zásady ochrany osobních údajů",
   „Podmínky používání".
 

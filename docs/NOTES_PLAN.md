@@ -151,6 +151,13 @@ tab").
       keeps the field open, the plus saves and closes it (it closes through the
       ScrollView's default keyboard tap handling + `onBlur`). New `components/NoteField.jsx`
       is shared by the panel and the cards.
+      **Plus-circle look done 2026-11-15/16 (commit d5737b2):** every card (empty ones
+      too) has the apricot circle in its own row; the field grows out of it and shrinks
+      back on close; empty cards show „Zatím tu nic není" in italic and the field slides
+      over it; the tab scrolls the card above the keyboard before it opens, keeps free
+      room under the last card and hides the tab bar while writing. Long keyboard
+      debugging: what was tried and dropped is in DESIGN.md („Notes list"). Still to try
+      in the next APK build: `softwareKeyboardLayoutMode: "pan"`.
       Original text: (40 XP) — first the new look (decided after step 16):
       the „+ Přidat poznámku" text row becomes only the apricot plus circle at the bottom
       right of the card; an empty card is one row: no chevron, the circle on the right level

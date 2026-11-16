@@ -104,8 +104,36 @@ Whatever palette wins, the colors must keep good contrast (body text at least WC
 Agreed with the user. Built: the tab bar, the shared tab header (avatar and three dots),
 the back arrow on detail screens, and the headerless exercise player.
 
-- **Bottom tab bar** as the main navigation (Domů · Kalendář · Poznámky · Průvodce ·
-  Profil). The exercise library is not a tab; it opens from „Průvodce".
+- **Bottom tab bar** as the main navigation (Domů · Kalendář · Poznámky · Průvodce).
+  The exercise library is not a tab; it opens from „Průvodce". The „Profil" tab was
+  removed on 2026-11-15: it was meant for the therapist, who comes in phase 2, so it would
+  stay an empty screen until then.
+- **The tab bar is a floating pill** (agreed 2026-11-15, not built yet; the user builds it
+  herself):
+  - A pill (`radius.pill`) that floats above the bottom edge, with `spacing.screen` (20)
+    on the sides and a gap above the system navigation bar / home indicator (safe area).
+    `card` fill, a 1 px `hairline` border and the soft floating shadow (see „Depth"), so
+    it reads in both light and dark mode. Colors only from `constants/theme.js`.
+  - **Size:** the pill is 72 px tall, icons are 26 px, each tab's touch area is about
+    68 × 72 px. No square, circle or background behind the icons; they sit straight on
+    the pill.
+  - **Inactive tabs:** only the icon in `textAlt`, centred vertically in the pill, no
+    label. Every tab keeps its name as `accessibilityLabel`, so a screen reader still
+    reads all of them.
+  - **Active tab:** the icon in `primary` sits a bit higher, and its label
+    (`labelMd`, 13 px, `primary`) is under it, near the bottom of the pill.
+  - **Animation when a tab is tapped** (agreed on a mockup 2026-11-15):
+    - The icon jumps up like a little hop: it rises above its final place and grows
+      slightly (about 1.15×), drops back a bit, then settles a little above the centre.
+      About 0.45 s in all.
+    - The label slides up from below the pill and fades in at the same time (about
+      0.3 s).
+    - The tab that was active before goes back: its icon moves down to the centre
+      and its label slides down and fades out. No hop for that one.
+    - Tapping the tab that is already active does nothing.
+  - The pill lies over the screen content, so scrolling screens need extra bottom
+    padding (about the pill's height + its gap), or the last row hides under it.
+  - It still hides while the keyboard is open (`tabBarHideOnKeyboard`).
 - **Top-level screens** (the tabs) have no back arrow. The header has the **avatar on the
   left** and a three-dots icon on the right that opens Nastavení. The avatar is the cat from the animal avatar set
   (`assets/img/avatar-cat.svg`, 36 px, shown with `expo-image`): an amber circle with a thin
@@ -202,42 +230,55 @@ the back arrow on detail screens, and the headerless exercise player.
   bin still works). No date in the
   row. Editing works as in the notes panel (changed 2026-11-14): the edited row turns
   into a field (background color, 1 px `textAlt` border, full text, no bin). No ⋮ menu.
-  **Every label has a card, also an empty one** (2026-11-14). **Add button** (changed
-  later the same day, replaces a „+ Přidat poznámku" text row): only the apricot circle,
-  36 px `pinkSurface` with a 1.5 px `tertiary` border (so it doesn't fade into the grey
-  card, 2026-11-15) and a 20 px `Plus` in `tertiaryStrong`, at the bottom right of the
-  card under the notes (`hitSlop` for 44 px, accessibility label „Přidat poznámku:
-  <label>"). Tapped, the field grows out of it to the left and **the plus stays in the
-  same spot**, now as the button that adds the note, so the finger doesn't move. The
-  field is the panel's one: a pill, at least 48 px tall, background color, 1 px
-  `fieldBorder` border (`secondary` while it has the cursor), placeholder „Napište poznámku…". **Grow
-  animation** (added 2026-11-15, `grow` prop of `components/NoteField.jsx`, only in the
-  tab cards), easing out, in every card, every time:
-  - **Opening:** the field starts 46 px wide, pinned to the right around the plus, with
-    no left padding, and grows to the full width (left padding to 16 px) in 600 ms (she
-    liked it slower). The plus doesn't move. In an **empty card** the circle is in the
-    title row, so first the field's row opens under the title (6 → 56 px, 200 ms): the
-    small field slides down from the circle and the content under the card moves
-    smoothly; then it grows. The cursor (and keyboard) comes only after the growing,
-    otherwise the list jumps with the keyboard and the growing isn't seen.
-  - **Closing** (a tap outside, or the plus; Enter keeps it open): the text is saved, the
-    field shrinks back into the circle (400 ms), in an empty card its row closes again
-    (200 ms), and only then the circle comes back.
-  - With „reduce motion" on in the phone settings it all happens at once. The notes
-    panel's field doesn't grow.
-  - **Keyboard** (2026-11-15, built-in tools only): the tab keeps the writing card in
-    view itself, with an animated `scrollTo`, whenever the list's visible height
-    changes (keyboard, the tab bar hiding and coming back), when the card changes size
-    and when the keyboard has opened. If the window doesn't shrink for the keyboard
-    (edge-to-edge phones), the list gets a bottom padding as big as the part the
-    keyboard covers. If the last small jumps bother us, the next step is
-    `react-native-keyboard-controller` (`KeyboardAwareScrollView`).
-  **Empty card:** one row only: the title on the left and the circle on the right, level
-  with the title, where a full card has its chevron. **No chevron** (there is nothing
-  to collapse, so expanded / collapsed makes no sense). One row saves space; the circle
-  stays on the same right edge as in a full card. Tapped, the field opens under the
-  title. Order in a card: unticked notes first, ticked ones
-  under them; re-sorted only when the tab gets focus, never right after ticking.
+  **Every label has a card, also an empty one** (2026-11-14). An **empty card** has
+  only its title (no chevron: there is nothing to collapse) and, in the row under it,
+  „Zatím tu nic není" in `bodySm` italic (`fonts.italic`, Nunito Sans Italic), `textAlt`.
+  Order in a card: unticked notes first, ticked ones under them; re-sorted only when
+  the tab gets focus, never right after ticking.
+  **Add button:** every card (empty ones too) ends with its own 48 px row with the
+  apricot circle on the right: 36 px `pinkSurface`, 1.5 px `tertiary` border (so it
+  doesn't fade into the grey card), 20 px `Plus` in `tertiaryStrong`, `hitSlop` for
+  44 px, accessibility label „Přidat poznámku: <label>". The row is as tall as the
+  field, so the card never changes height when the field opens. (Tried and dropped
+  2026-11-15: the circle in an empty card's title row with a drawer opening under it;
+  it looked broken on the phone.)
+  **The field grows out of the circle** (`grow` prop of `components/NoteField.jsx`, only
+  in the tab cards; the panel's field doesn't grow). The field is the panel's one: a
+  pill, at least 48 px tall, background color, 1 px `fieldBorder` border (`secondary`
+  while it has the cursor), placeholder „Napište poznámku…". It lies over the whole
+  row, so in an empty card it slides over „Zatím tu nic není" (the text stays).
+  - **Opening:** the tab bar hides at once and the list scrolls the card above where
+    the keyboard will be. After 250 ms (a cursor during the scroll is dropped by
+    Android) the cursor and the keyboard come and the field grows from 46 px (around
+    the plus, no left padding) to the full width (left padding 16 px) in 600 ms,
+    easing out. The plus stays in the same spot and now adds the note.
+  - **Closing** (a tap outside, the plus, the back button; Enter keeps it open for the
+    next note): the text is saved, the field shrinks back into the circle (400 ms),
+    then the circle and the tab bar come back.
+  - With „reduce motion" on in the phone settings the growing happens at once.
+  **Keyboard** (2026-11-15, built-in tools only). In Expo Go the window doesn't shrink
+  for the keyboard (Android apps from Expo draw edge-to-edge, and Expo Go ignores
+  `softwareKeyboardLayoutMode` in `app.json`), so the screen moves the list itself:
+  - **before** the keyboard comes it scrolls the card to where it will be above it
+    (the keyboard's top edge is remembered from the last time; the first time it's a
+    guess, 60 % of the screen), so the keyboard doesn't push the list late;
+  - the list always has **free room under the last card** (40 % of the screen), so the
+    last cards can move up too; it never changes at a tap;
+  - the card's bottom stays 48 px above the keyboard (`KEYBOARD_GAP`; the keyboard's
+    and the list's screen positions differ by about the status bar);
+  - if the keyboard still covers the list, the list gets that much bottom padding and
+    keeps the card in view; after closing it keeps the card in view while the tab
+    bar comes back, until the parent scrolls by hand;
+  - the tab bar hides as soon as writing or editing starts (`tabBarStyle: { display:
+    'none' }` from the screen); `tabBarHideOnKeyboard` alone waits until the keyboard
+    is fully up, so the bar rode up on it and then dropped away.
+  Tried and removed: `react-native-keyboard-controller` (in Expo Go a band above the
+  header, the field right on the keyboard, a jump to the top when editing),
+  `KeyboardAvoidingView` (the bottom card stayed under the keyboard on the phone), the
+  cursor right at the tap in cards with notes (Android scrolled on its own as well).
+  To try in a real build (APK), not in Expo Go: `"softwareKeyboardLayoutMode": "pan"`,
+  so the system itself moves the screen above the keyboard; then the screen's own
+  scrolling may need to go.
 - **Notes panel** (the notes sheet, mockup agreed 2026-11-14, variant D): a sheet, but
   unlike the other sheets it has **no „Uložit" / „Zrušit" buttons**: everything saves
   itself (see the brief, „Notes"). The system grab handle on top, then:
@@ -271,8 +312,28 @@ the back arrow on detail screens, and the headerless exercise player.
     keyboard, so the chips (and later the list) sit in a `BottomSheetScrollView` that
     gets a max height while the keyboard is open (window − keyboard − top inset − 200).
     The field always stays visible above the keyboard (checked on 360×640, 2026-11-14).
-- **Calendar day card:** small date, then the status in bold 19 px. An exercised day has
-  the muted surface (soft green) fill, the same color as its marker in the month grid.
+- **Calendar day card:** small date (only the date, e.g. „20. listopadu": no weekday, no
+  „dnes"), then the status in bold 19 px. The same layout and the same height in every
+  state (`minHeight`), so the card never jumps when the parent taps another day. As
+  little text as possible. States (agreed 2026-11-15, not built yet):
+  - **exercised** (past or today): `mutedSurface` (soft green) fill, the same color as
+    its marker in the month grid, status „Odcvičeno", and a big `Check` watermark;
+  - **past day without a record:** card fill, status „Bez záznamu" (the parent can still
+    record it on Home, so nothing like „rest day" or „you didn't exercise"), no icon;
+  - **today without a record:** card fill, status „Zatím bez záznamu", no icon;
+  - **future day:** card fill, only the date, no status line, a big `Sunrise`
+    watermark. On purpose the only empty state with an icon: it has no text, so the
+    icon fills the space; the past day has its status and doesn't need one.
+
+  **Watermark:** a big Lucide icon (about 110 px) at the right edge, vertically
+  centred, cut off by the card edge (`overflow: 'hidden'`). It lies **behind** the text
+  (first in the JSX), so the date and status always stay on top and readable. Color
+  only a step away from the card: `cardWatermark` on the card fill, `mutedWatermark` on
+  the soft green (a step darker in light mode, a step lighter in dark mode).
+  `absoluteStrokeWidth` (or `strokeWidth={1}`), otherwise the line grows with the icon
+  and looks heavy. Decoration only: `accessible={false}`, the screen reader reads just
+  the date and the status. Check the contrast on a real phone: too faint vanishes,
+  too dark fights the text.
 - **Calendar note invitation** (agreed 2026-11-14, variant A with the text of D): only on
   an exercised day, 12 px under the day card. A `greySurface` card, 20 px radius, no
   border, `md` (16 px) padding, the same as the label cards in „Poznámky", so the parent
@@ -307,8 +368,9 @@ the back arrow on detail screens, and the headerless exercise player.
 - **Icons:** [Lucide](https://lucide.dev) (`lucide-react-native`, needs `react-native-svg`),
   agreed on 2026-10-31. One set for the whole app: outline, 2 px rounded strokes, no
   filled variants. Pass the icon as a component (`icon={Plus}` on `ThemedButton`).
-  - Tab bar: `House`, `CalendarDays`, `NotebookPen`, `Compass`, `CircleUser`. The active tab
-    is shown by color (primary) and a stroke of 2.5 instead of 2.
+  - Tab bar: `House`, `CalendarDays`, `NotebookPen`, `Compass`. The active tab
+    is shown by color (primary), a stroke of 2.5 instead of 2, a hop of the icon and
+    its label (see „Navigation and headers").
   - Header: `Ellipsis` (Nastavení). The avatar is an SVG file, not a Lucide icon.
   - Note rows (tab and panel): a small `Trash2` in `textAlt`, 18 px, deletes the note.
     No ⋮ menu (dropped 2026-11-14). Notes: `NotebookPen` in the calendar invitation and
