@@ -1,5 +1,5 @@
 import { View } from 'react-native'
-import { useColors } from '../constants/theme'
+import { useColors } from '../../constants/theme'
 
 const ThemedView = ({ style, ...props }) => {
   const palette = useColors()

@@ -3,7 +3,7 @@ import React from 'react'
 import { useColors, fonts, spacing, typography } from '../../constants/theme'
 
 //themed components
-import ThemedText from '../../components/ThemedText'
+import ThemedText from '../../components/ui/ThemedText'
 
 const StarfishScreen = () => {
   const styles = getStyles(useColors())

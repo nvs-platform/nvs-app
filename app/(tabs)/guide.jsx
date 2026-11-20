@@ -3,9 +3,9 @@ import { spacing, typography } from '../../constants/theme'
 import { Link } from 'expo-router'
 
 //themed components
-import ThemedView from '../../components/ThemedView'
-import ThemedText from '../../components/ThemedText'
-import ThemedButton from '../../components/ThemedButton'
+import ThemedView from '../../components/ui/ThemedView'
+import ThemedText from '../../components/ui/ThemedText'
+import ThemedButton from '../../components/ui/ThemedButton'
 
 const GuideScreen = () => {
   return (

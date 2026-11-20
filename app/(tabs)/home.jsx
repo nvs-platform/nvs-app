@@ -5,18 +5,18 @@ import { Link, useFocusEffect } from 'expo-router'
 import { useColors, typography, spacing, radius } from '../../constants/theme'
 
 //themed components
-import ThemedView from '../../components/ThemedView'
-import ThemedText from '../../components/ThemedText'
-import ThemedButton from '../../components/ThemedButton'
-import ThemedCard from '../../components/ThemedCard'
+import ThemedView from '../../components/ui/ThemedView'
+import ThemedText from '../../components/ui/ThemedText'
+import ThemedButton from '../../components/ui/ThemedButton'
+import ThemedCard from '../../components/ui/ThemedCard'
 import { CalendarPlus, Check, Play } from 'lucide-react-native'
-import SeriesCard from '../../components/SeriesCard'
+import SeriesCard from '../../components/home/SeriesCard'
 import {
   addExerciseRecord,
   getCurrentSeriesRecords,
 } from '../../storage/records'
 
-import RecordSheet from '../../components/RecordSheet'
+import RecordSheet from '../../components/home/RecordSheet'
 
 const HomeScreen = () => {
   const palette = useColors()

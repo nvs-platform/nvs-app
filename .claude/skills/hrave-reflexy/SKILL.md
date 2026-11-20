@@ -107,7 +107,7 @@ paddingBottom: 24` and no `flex: 1` (otherwise nothing scrolls). Otherwise butto
   so its buttons work while typing, and end an edit by hand where needed. Call
   `useBlurOnKeyboardHide()` (`hooks/`) on screens whose fields save in `onBlur`: the
   Android back button hides the keyboard but keeps the cursor.
-- **Themed components** in `components/` (the user made them; use them on every screen):
+- **Themed components** in `components/ui/` (the user made them; use them on every screen):
   - `ThemedView` instead of the root `View`; it sets `palette.background`. A long screen
     keeps its `ScrollView`.
   - `ThemedText` instead of `Text`. It sets the default size (`typography.bodyMd`, 15/22),
@@ -161,7 +161,7 @@ paddingBottom: 24` and no `flex: 1` (otherwise nothing scrolls). Otherwise butto
     to go after the last one) → `hooks/useExercisePlayer.js` (index, playing, pausing,
     skipping, auto-hide; returns `player`, `index`, `progress`, `isPlaying`,
     `controlsVisible`, `showControls`, `restart`, `togglePlay`, `goNext`) →
-    `components/PlayerControls.jsx` (the glass capsule: segments and three buttons).
+    `components/workout/PlayerControls.jsx` (the glass capsule: segments and three buttons).
 - **Page title** is `ThemedText` with `title={true}` and the style
   `{ ...typography.headlineLg, alignSelf: 'flex-start' }` (bold, 26/34, aligned left).
   Use a whole `typography` token rather than a bare `fontSize`: `ThemedText` defaults to
@@ -247,7 +247,7 @@ finish something („udělal bys to"), do it and explain what changed.
 - **Czech and Monday first:** `LocaleConfig` with hand-written Czech month and day names
   (kept by hand on purpose: easier to read than generating them) in
   `constants/calendarLocale.js`, imported once in `app/_layout.jsx` so every calendar is
-  Czech; and `firstDay={1}`. The record window (`components/RecordSheet.jsx`) uses the
+  Czech; and `firstDay={1}`. The record window (`components/home/RecordSheet.jsx`) uses the
   same `<Calendar>` with `minDate`/`maxDate` for the 14 days.
 - **Colors:** values from `useColors()` in `theme` (selected day `primary` with
   `onPrimary` text); no hex values.
@@ -267,7 +267,7 @@ finish something („udělal bys to"), do it and explain what changed.
   day; decided 2026-11-07, built together with the calendar); the calendar
   loads days and notes in one `useFocusEffect` (`loadRecords`).
 
-**Notes (built 2026-11-14/15, see `docs/NOTES_PLAN.md`):** notes are the parent's private
+**Notes (built 2026-11-14/15, rules in `docs/PROJECT_BRIEF.md` „Notes"):** notes are the parent's private
 points for the therapist, several per day, each with a label (an exercise or „Obecně").
 Everything saves itself (no „Uložit"): `NoteField`'s plus or Enter adds, leaving a field
 (`onBlur`) saves an edit or leftover text, empty text deletes. The „Poznámky" tab has one
@@ -280,7 +280,7 @@ under the finger. `done.jsx` has no note button: that screen is for the child.
 whether the „Poznámky" tab keeps its „Přidat poznámku" button (open question), 🟡 items
 from the last `mobile-ux-reviewer` run (placeholder color and the word „dnes" when editing
 a past day, text hierarchy in cards: title and text are both 15 px). The manual record
-„Zaznamenat cvičení" is built (`components/RecordSheet.jsx`, 2026-11-09). **Before
+„Zaznamenat cvičení" is built (`components/home/RecordSheet.jsx`, 2026-11-09). **Before
 release:** delete `data/testData.js` and its uses in `storage/records.js` (test data in
 code, every install would see it) and `components/DevButton.jsx` with its line in
 `app/_layout.jsx`.

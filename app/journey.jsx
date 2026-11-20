@@ -3,9 +3,9 @@ import React from 'react'
 import { useColors, typography, spacing, radius } from '../constants/theme'
 
 //themed components
-import ThemedView from '../components/ThemedView'
-import ThemedText from '../components/ThemedText'
-import ThemedCard from '../components/ThemedCard'
+import ThemedView from '../components/ui/ThemedView'
+import ThemedText from '../components/ui/ThemedText'
+import ThemedCard from '../components/ui/ThemedCard'
 
 // „Vaše cesta": an overview of all 12 series, opened from the series card on Home
 const JourneyScreen = () => {
@@ -30,7 +30,7 @@ const JourneyScreen = () => {
       <ScrollView contentContainerStyle={styles.container}>
         <ThemedText style={styles.intro}>
           Každé společné cvičení je malý krok na vaší cestě. Nejde o rychlost,
-          ale o to na cestě zůstat. 
+          ale o to na cestě zůstat.
         </ThemedText>
 
         {/* A small joke for development builds only (__DEV__), parents never see it */}

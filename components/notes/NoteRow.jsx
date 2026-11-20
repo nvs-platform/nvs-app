@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Pressable, StyleSheet, TextInput, View } from 'react-native'
 import { Check, Trash2 } from 'lucide-react-native'
-import ThemedText from './ThemedText'
-import { useColors, typography, spacing } from '../constants/theme'
+import ThemedText from '../ui/ThemedText'
+import { useColors, typography, spacing } from '../../constants/theme'
 
 // One note in the notes list: the „probráno" checkbox, the text and a bin.
 // A tap on the text edits it in place; the screen decides which row is being edited.

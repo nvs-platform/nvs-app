@@ -19,11 +19,11 @@ import { format } from 'date-fns'
 import { ChevronDown, ChevronUp, Plus } from 'lucide-react-native'
 
 //themed components
-import ThemedView from '../../components/ThemedView'
-import ThemedText from '../../components/ThemedText'
-import Spacer from '../../components/Spacer'
-import NoteRow from '../../components/NoteRow'
-import NoteField from '../../components/NoteField'
+import ThemedView from '../../components/ui/ThemedView'
+import ThemedText from '../../components/ui/ThemedText'
+import Spacer from '../../components/ui/Spacer'
+import NoteRow from '../../components/notes/NoteRow'
+import NoteField from '../../components/notes/NoteField'
 
 //storage and data
 import {
@@ -321,6 +321,11 @@ const NotesScreen = () => {
               onLayout={(event) => {
                 const { y, height } = event.nativeEvent.layout
                 cardLayouts.current[section.title] = { y, height }
+                // A longer note makes the field (and the card) taller: keep it
+                // above the keyboard
+                if (isWriting && keyboardTop.current !== null) {
+                  keepCardInView()
+                }
               }}
             >
               {isEmpty ? (
@@ -372,18 +377,25 @@ const NotesScreen = () => {
                   the notes, and the field grows out of it in the same row */}
               {!collapsed && (
                 <View style={styles.addCircleRow}>
-                  {/* An empty card says so quietly; it stays, and the growing field
-                      slides over it */}
+                  {/* An empty card says so quietly; the text lies under the row, so
+                      the growing field slides over it */}
                   {isEmpty && (
                     <ThemedText
                       style={[styles.emptyText, { color: palette.textAlt }]}
+                      // One line, so a big system font doesn't push it out of the row
+                      numberOfLines={1}
+                      // Under the open field the screen reader doesn't read it
+                      accessibilityElementsHidden={showField}
+                      importantForAccessibility={
+                        showField ? 'no-hide-descendants' : 'auto'
+                      }
                     >
                       Zatím tu nic není
                     </ThemedText>
                   )}
                   {showField ? (
-                    // Lies over the row, so it grows over the text
-                    <View style={styles.fieldOverRow}>
+                    // Fills the row; a long note makes the row and the card taller
+                    <View style={styles.fieldInRow}>
                       <NoteField
                         value={isWriting ? newText : ''}
                         onChangeText={setNewText}
@@ -478,20 +490,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'flex-end',
   },
-  // Takes the free space on the left, so the plus stays on the right
+  // Lies on the left of the row, vertically centered by the row; the plus and the
+  // growing field go over it
   emptyText: {
     ...typography.bodySm,
     fontFamily: fonts.italic,
-    flex: 1,
-  },
-  // The field lies over the whole row (over the text too) and grows to the left
-  fieldOverRow: {
     position: 'absolute',
     left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
-    justifyContent: 'center',
+  },
+  // The field takes the whole row and grows to the left
+  fieldInRow: {
+    flex: 1,
   },
   // The same right edge in every card, and the same as the plus inside the field
   addCircle: {

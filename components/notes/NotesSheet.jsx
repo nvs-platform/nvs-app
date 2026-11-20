@@ -12,15 +12,16 @@ import BottomSheet, {
   BottomSheetTextInput,
 } from '@expo/ui/community/bottom-sheet'
 import { NotebookPen, X, Trash2 } from 'lucide-react-native'
-import { useColors, spacing, typography, radius } from '../constants/theme'
-import ThemedText from './ThemedText'
+import { useColors, spacing, typography, radius } from '../../constants/theme'
+import ThemedText from '../ui/ThemedText'
 import NoteField from './NoteField'
 import { useEffect, useState } from 'react'
-import { seriesExercises } from '../data/seriesExercises'
-import useBlurOnKeyboardHide from '../hooks/useBlurOnKeyboardHide'
+import { seriesExercises } from '../../data/seriesExercises'
+import useBlurOnKeyboardHide from '../../hooks/useBlurOnKeyboardHide'
 
-// Room for the grab handle, header, field and gaps when the keyboard is open
-const RESERVED_HEIGHT = 200
+// Room for the grab handle, header, field and gaps when the keyboard is open. The
+// field can grow from one line (48) to five (136), so 88 more for it
+const RESERVED_HEIGHT = 200 + 88
 
 const NotesSheet = ({ ref, dateLabel, notes, onAdd, onDelete, onUpdate }) => {
   const palette = useColors()

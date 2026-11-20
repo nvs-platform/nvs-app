@@ -245,8 +245,10 @@ the back arrow on detail screens, and the headerless exercise player.
   **The field grows out of the circle** (`grow` prop of `components/notes/NoteField.jsx`, only
   in the tab cards; the panel's field doesn't grow). The field is the panel's one: a
   pill, at least 48 px tall, background color, 1 px `fieldBorder` border (`secondary`
-  while it has the cursor), placeholder „Napište poznámku…". It lies over the whole
-  row, so in an empty card it slides over „Zatím tu nic není" (the text stays).
+  while it has the cursor), placeholder „Napište poznámku…" (only once the field is
+  fully open). It fills the row, and in an empty card „Zatím tu nic není" lies under
+  it, so the field slides over the text. A long note makes the row and the card taller
+  (see the multiline field below), and the card stays above the keyboard.
   - **Opening:** the tab bar hides at once and the list scrolls the card above where
     the keyboard will be. After 250 ms (a cursor during the scroll is dropped by
     Android) the cursor and the keyboard come and the field grows from 46 px (around
@@ -303,7 +305,11 @@ the back arrow on detail screens, and the headerless exercise player.
     edited is the background color with a 1 px `textAlt` border and no bin.
   - **Empty state:** instead of rows, one line in `bodySm` (`textAlt`):
     „Třeba: Po cvičení bolí lýtko."
-  - **Field at the bottom:** a pill (`radius.pill`), at least 48 px tall, background
+  - **Field at the bottom:** multiline (agreed 2026-11-20 after the code review: a
+    long note ran on sideways behind the plus). One line is a pill, 48 px tall; a longer
+    note wraps onto up to 5 lines, then scrolls inside the field, and the field is a
+    box rounded by 24 px with the plus at the bottom next to the last line. Enter
+    still adds the note (no new line). Otherwise: background
     color, 1 px light grey `fieldBorder` border (`secondary` sage while it has the
     cursor; never a dark outline, agreed 2026-11-15), placeholder „Napište poznámku…" in
     `textAlt`, and inside on the right a 36 px `pinkSurface` circle with a 1.5 px

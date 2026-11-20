@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { useColors, typography, spacing, radius } from '../constants/theme'
+import { useColors, typography, spacing, radius } from '../../constants/theme'
 
 // Pill button. variant: 'primary' | 'secondary' | 'encouragement';
 // icon: a Lucide icon before the title; count: a number in a circle on the right

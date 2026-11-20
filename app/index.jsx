@@ -3,11 +3,11 @@ import { spacing, typography } from '../constants/theme'
 import { Link } from 'expo-router'
 
 //themed components
-import ThemedView from '../components/ThemedView'
-import ThemedLogo from '../components/ThemedLogo'
-import Spacer from '../components/Spacer'
-import ThemedText from '../components/ThemedText'
-import ThemedButton from '../components/ThemedButton'
+import ThemedView from '../components/ui/ThemedView'
+import ThemedLogo from '../components/ui/ThemedLogo'
+import Spacer from '../components/ui/Spacer'
+import ThemedText from '../components/ui/ThemedText'
+import ThemedButton from '../components/ui/ThemedButton'
 
 const WelcomeScreen = () => {
   return (

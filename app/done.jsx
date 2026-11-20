@@ -6,9 +6,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useColors, spacing } from '../constants/theme'
 
 //themed components
-import ThemedView from '../components/ThemedView'
-import ThemedButton from '../components/ThemedButton'
-import Spacer from '../components/Spacer'
+import ThemedView from '../components/ui/ThemedView'
+import ThemedButton from '../components/ui/ThemedButton'
+import Spacer from '../components/ui/Spacer'
 
 //celebration
 import Celebration from '../components/celebration/Celebration'

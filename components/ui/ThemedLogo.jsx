@@ -1,8 +1,8 @@
 import { Image, useColorScheme } from 'react-native'
 
 //images
-import darkLogo from '../assets/img/logo_dark.png'
-import lightLogo from '../assets/img/logo_light.png'
+import darkLogo from '../../assets/img/logo_dark.png'
+import lightLogo from '../../assets/img/logo_light.png'
 
 const ThemedLogo = ({ style, ...props }) => {
   const colorScheme = useColorScheme()

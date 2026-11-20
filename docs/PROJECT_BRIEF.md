@@ -265,7 +265,7 @@ and „Hotovo", not Home. Top to bottom:
 
 ### Manual record — „Zaznamenat cvičení"
 
-Agreed with the user on 2026-11-08, built on 2026-11-09 (`components/RecordSheet.jsx`, look in
+Agreed with the user on 2026-11-08, built on 2026-11-09 (`components/home/RecordSheet.jsx`, look in
 DESIGN.md „Record window"). A safety net for exercise done **outside the app**
 (for example three days at grandma's). It has the same effect as finishing the workout in
 the app, only with a choice of the day.
@@ -581,6 +581,16 @@ are placeholders from Pexels (author Ivan S) and will be replaced.
 - Notes (concept agreed 2026-11-08, see „Notes"): the exercise names for the labels are
   placeholders until the real program exists; the final tab title („Na konzultaci"?) and
   texts; a marker for days with notes in the month grid (needs a custom day component).
+- **Notes, open after the UX review (2026-11-15):**
+  - 🟡 **Own task:** the writing field must always stay above the keyboard. In the notes
+    panel on a small phone (360×640) only the chips fit; `RESERVED_HEIGHT` in
+    `NotesSheet.jsx` ignores `insets.bottom`. Also still to try in the next APK build:
+    `"softwareKeyboardLayoutMode": "pan"` (see DESIGN.md „Notes list").
+  - 🟢 Small items: pressed state on the card titles, the title row height jumps, long
+    label names need `flexShrink`, accessibility labels, functional `setNotes`, stale
+    comments, an unused `title` style in the calendar. And a question: the edit field
+    border (`textAlt`) vs the new-note field's soft border.
+  - Decided to keep: the ticked text in `secondary` (3.3 : 1 contrast).
 - **Next tasks** (agreed 2026-11-07, each one on its own):
   - **Lock today after „Hotovo".** Once today is exercised, Home shouldn't offer
     „Cvičíme dnes" again. Open: a calm message instead of the button (suggested, for

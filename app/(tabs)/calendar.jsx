@@ -6,8 +6,8 @@ import { cs } from 'date-fns/locale'
 import { useFocusEffect } from 'expo-router'
 
 //themed components
-import ThemedView from '../../components/ThemedView'
-import Spacer from '../../components/Spacer'
+import ThemedView from '../../components/ui/ThemedView'
+import Spacer from '../../components/ui/Spacer'
 import {
   useColors,
   fonts,
@@ -15,10 +15,10 @@ import {
   typography,
   radius,
 } from '../../constants/theme'
-import ThemedText from '../../components/ThemedText'
-import ThemedCard from '../../components/ThemedCard'
-import ThemedButton from '../../components/ThemedButton'
-import NotesSheet from '../../components/NotesSheet'
+import ThemedText from '../../components/ui/ThemedText'
+import ThemedCard from '../../components/ui/ThemedCard'
+import ThemedButton from '../../components/ui/ThemedButton'
+import NotesSheet from '../../components/notes/NotesSheet'
 
 //storage
 import {
@@ -159,15 +159,9 @@ const CalendarScreen = () => {
                   accessibilityElementsHidden={true}
                 >
                   {isExercised ? (
-                    <Check
-                      size={96}
-                      color={palette.mutedWatermark}
-                    />
+                    <Check size={96} color={palette.mutedWatermark} />
                   ) : (
-                    <Sunrise
-                      size={96}
-                      color={palette.cardWatermark}
-                    />
+                    <Sunrise size={96} color={palette.cardWatermark} />
                   )}
                 </View>
               )}

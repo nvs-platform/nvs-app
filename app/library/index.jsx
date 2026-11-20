@@ -10,8 +10,8 @@ import {
 } from '../../constants/theme'
 
 //themed components
-import ThemedView from '../../components/ThemedView'
-import ThemedText from '../../components/ThemedText'
+import ThemedView from '../../components/ui/ThemedView'
+import ThemedText from '../../components/ui/ThemedText'
 
 const LibraryScreen = () => {
   const styles = getStyles(useColors())

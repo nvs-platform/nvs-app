@@ -2,9 +2,9 @@ import { Pressable, StyleSheet, View } from 'react-native'
 import React from 'react'
 import { router } from 'expo-router'
 import { CalendarPlus } from 'lucide-react-native'
-import { useColors, typography, spacing, radius } from '../constants/theme'
-import ThemedCard from './ThemedCard'
-import ThemedText from './ThemedText'
+import { useColors, typography, spacing, radius } from '../../constants/theme'
+import ThemedCard from '../ui/ThemedCard'
+import ThemedText from '../ui/ThemedText'
 
 // The series card on Home: heading, „Vaše cesta" and the exercises of one week,
 // only the look

@@ -4,9 +4,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Calendar } from 'react-native-calendars'
 import BottomSheet, { BottomSheetView } from '@expo/ui/community/bottom-sheet'
 import { format, subDays } from 'date-fns'
-import { useColors, spacing, typography } from '../constants/theme'
-import ThemedText from './ThemedText'
-import ThemedButton from './ThemedButton'
+import { useColors, spacing, typography } from '../../constants/theme'
+import ThemedText from '../ui/ThemedText'
+import ThemedButton from '../ui/ThemedButton'
 
 // The window „Zaznamenat cvičení": a sheet that slides up over Home, where the
 // parent picks the day they exercised. Home opens it with ref.current.present().

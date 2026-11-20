@@ -1,6 +1,6 @@
 import { StyleSheet, Pressable, View } from 'react-native'
 import React from 'react'
-import { useColors, spacing, radius } from '../constants/theme'
+import { useColors, spacing, radius } from '../../constants/theme'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { BlurView } from 'expo-blur'
 import { RotateCcw, Play, Pause, SkipForward } from 'lucide-react-native'

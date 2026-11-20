@@ -8,8 +8,8 @@ import { useColors, spacing, radius } from '../constants/theme'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 //themed components
-import ThemedView from '../components/ThemedView'
-import PlayerControls from '../components/PlayerControls'
+import ThemedView from '../components/ui/ThemedView'
+import PlayerControls from '../components/workout/PlayerControls'
 import useExercisePlayer from '../hooks/useExercisePlayer'
 
 import { workoutVideos } from '../data/workoutVideos'

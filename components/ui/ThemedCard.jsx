@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native'
-import { useColors, radius, spacing } from '../constants/theme'
+import { useColors, radius, spacing } from '../../constants/theme'
 
 const ThemedCard = ({ style, ...props }) => {
   const palette = useColors()

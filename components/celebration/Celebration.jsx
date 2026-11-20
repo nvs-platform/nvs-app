@@ -3,7 +3,7 @@ import { Animated, Easing, StyleSheet, View } from 'react-native'
 import { fonts, spacing, useColors } from '../../constants/theme'
 
 //themed components
-import ThemedText from '../ThemedText'
+import ThemedText from '../ui/ThemedText'
 
 //celebration
 import Rays from './Rays'

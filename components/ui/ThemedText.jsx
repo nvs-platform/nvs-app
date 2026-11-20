@@ -1,5 +1,5 @@
 import { Text } from 'react-native'
-import { useColors, typography, fonts } from '../constants/theme'
+import { useColors, typography, fonts } from '../../constants/theme'
 
 const ThemedText = ({ style, title = false, ...props }) => {
   const palette = useColors()
