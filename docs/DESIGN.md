@@ -200,7 +200,7 @@ the back arrow on detail screens, and the headerless exercise player.
   dismiss; the sheet is as tall as its content and keeps the bottom safe-area inset.
   (Expo Router's `presentation: 'formSheet'` opened on Android in Expo Go but was never
   drawn, so it isn't used.)
-- **Record window** („Zaznamenat cvičení", `components/RecordSheet.jsx`, built
+- **Record window** („Zaznamenat cvičení", `components/home/RecordSheet.jsx`, built
   2026-11-09): a sheet with the title „Zaznamenat cvičení" and the hint „Vyberte den, kdy
   jste cvičili mimo aplikaci.", then the **same month calendar as „Kalendář"**
   (`react-native-calendars`, on the sheet's white) instead of the planned 14-day grid, so
@@ -242,7 +242,7 @@ the back arrow on detail screens, and the headerless exercise player.
   field, so the card never changes height when the field opens. (Tried and dropped
   2026-11-15: the circle in an empty card's title row with a drawer opening under it;
   it looked broken on the phone.)
-  **The field grows out of the circle** (`grow` prop of `components/NoteField.jsx`, only
+  **The field grows out of the circle** (`grow` prop of `components/notes/NoteField.jsx`, only
   in the tab cards; the panel's field doesn't grow). The field is the panel's one: a
   pill, at least 48 px tall, background color, 1 px `fieldBorder` border (`secondary`
   while it has the cursor), placeholder „Napište poznámku…". It lies over the whole
@@ -370,7 +370,8 @@ the back arrow on detail screens, and the headerless exercise player.
 - **Icons:** [Lucide](https://lucide.dev) (`lucide-react-native`, needs `react-native-svg`),
   agreed on 2026-10-31. One set for the whole app: outline, 2 px rounded strokes, no
   filled variants. Pass the icon as a component (`icon={Plus}` on `ThemedButton`).
-  - Tab bar: `House`, `CalendarDays`, `NotebookPen`, `Compass`. The active tab
+  - Tab bar: `House`, `CalendarDays`, `NotebookPen`, `LibraryBig` (not `Compass`:
+    it looks like the Safari icon, agreed 2026-11-20). The active tab
     is shown by color (primary), a stroke of 2.5 instead of 2, a hop of the icon and
     its label (see „Navigation and headers").
   - Header: `Ellipsis` (Nastavení). The avatar is an SVG file, not a Lucide icon.

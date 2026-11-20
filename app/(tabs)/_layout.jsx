@@ -3,7 +3,7 @@ import {
   House,
   CalendarDays,
   NotebookPen,
-  Compass,
+  LibraryBig,
   CircleUser,
 } from 'lucide-react-native'
 import { useColors, fonts } from '../../constants/theme'
@@ -60,7 +60,7 @@ const TabsLayout = () => {
         name="guide"
         options={{
           title: 'Průvodce',
-          tabBarIcon: tabIcon(Compass),
+          tabBarIcon: tabIcon(LibraryBig),
         }}
       />
 
