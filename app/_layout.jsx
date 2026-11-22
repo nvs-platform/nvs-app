@@ -52,7 +52,7 @@ const RootLayout = () => {
       >
         {/* The welcome screen has no header */}
         <Stack.Screen name="index" options={{ headerShown: false }} />
-        {/* One header shared by all tabs (Domů, Kalendář, Poznámky, Průvodce, Profil) */}
+        {/* One header shared by all tabs (Domů, Kalendář, Poznámky, Průvodce) */}
         <Stack.Screen
           name="(tabs)"
           options={{

@@ -176,7 +176,7 @@ and „Hotovo", not Home. Top to bottom:
   "add something". That's why the manual record uses the calendar-plus icon, not a pencil.
 - Later: the „Vaše cesta" screen, including how the parent moves to the next series.
 - **Menu:** a **bottom tab bar** with 4 tabs: **Domů · Kalendář · Poznámky · Průvodce**,
-  shaped as a floating pill with icons only; the active tab shows its label (look in
+  shaped as a floating bar with rounded corners and icons only; the active tab shows its label (look in
   [DESIGN.md](DESIGN.md), „Navigation and headers"). The exercise library is not a tab; it
   opens from „Průvodce". The tab bar is for switching screens only; actions like „Cvičíme
   dnes" stay on the screen. The „Profil" tab was removed on 2026-11-15: it was meant for

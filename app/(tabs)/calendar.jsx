@@ -14,7 +14,9 @@ import {
   spacing,
   typography,
   radius,
+  getTabBarSpace,
 } from '../../constants/theme'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import ThemedText from '../../components/ui/ThemedText'
 import ThemedCard from '../../components/ui/ThemedCard'
 import ThemedButton from '../../components/ui/ThemedButton'
@@ -32,6 +34,7 @@ import { Plus, NotebookPen, Check, Sunrise } from 'lucide-react-native'
 
 const CalendarScreen = () => {
   const palette = useColors()
+  const insets = useSafeAreaInsets()
   // Remote control for the notes panel: present() opens it, dismiss() closes it
   const notesSheetRef = useRef(null)
   const openNotesSheet = () => notesSheetRef.current?.present()
@@ -114,7 +117,13 @@ const CalendarScreen = () => {
 
   return (
     <ThemedView style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView
+        contentContainerStyle={[
+          styles.container,
+          // Room for the floating tab bar, which lies over the screen
+          { paddingBottom: getTabBarSpace(insets.bottom) + spacing.lg },
+        ]}
+      >
         <Spacer height={24} />
         <Calendar
           initialDate={shownMonth}
@@ -237,7 +246,6 @@ const styles = StyleSheet.create({
   },
   container: {
     paddingHorizontal: spacing.screen,
-    paddingBottom: 24,
   },
   // The same height in every state, so the card doesn't jump when another day is tapped.
   // overflow: 'hidden' cuts the watermark off at the card edge.

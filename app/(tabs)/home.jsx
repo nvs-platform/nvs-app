@@ -2,7 +2,14 @@ import { useCallback, useRef, useState } from 'react'
 import { format } from 'date-fns'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { Link, useFocusEffect } from 'expo-router'
-import { useColors, typography, spacing, radius } from '../../constants/theme'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import {
+  useColors,
+  typography,
+  spacing,
+  radius,
+  getTabBarSpace,
+} from '../../constants/theme'
 
 //themed components
 import ThemedView from '../../components/ui/ThemedView'
@@ -21,6 +28,7 @@ import RecordSheet from '../../components/home/RecordSheet'
 const HomeScreen = () => {
   const palette = useColors()
   const styles = getStyles(palette)
+  const insets = useSafeAreaInsets()
   const [records, setRecords] = useState([])
   // Points to the record window, so the icons can open it
   const sheetRef = useRef(null)
@@ -54,7 +62,11 @@ const HomeScreen = () => {
   return (
     <ThemedView style={styles.screen}>
       <ScrollView
-        contentContainerStyle={styles.container}
+        contentContainerStyle={[
+          styles.container,
+          // Room for the floating tab bar, which lies over the screen
+          { paddingBottom: getTabBarSpace(insets.bottom) + spacing.lg },
+        ]}
         alwaysBounceVertical={false}
       >
         <ThemedCard
@@ -136,7 +148,6 @@ const getStyles = (palette) =>
       flexGrow: 1,
       paddingHorizontal: spacing.screen,
       paddingTop: spacing.md,
-      paddingBottom: spacing.lg,
       gap: spacing.lg,
     },
 

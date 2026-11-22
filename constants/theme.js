@@ -33,6 +33,9 @@ export const colors = {
     // Soft shadow under floating cards, e.g. the note menu
     shadow: 'rgba(48,63,73,0.2)',
     overlay: 'rgba(255,255,255,0.7)',
+    // The floating tab bar: white like the screen, set apart by its border and shadow
+    tabBar: '#FFFFFF',
+    tabBarBorder: 'rgba(120,138,109,0.15)',
     glass: 'rgba(255,255,255,0.7)',
     glassBorder: 'rgba(48,63,73,0.12)',
     track: 'rgba(48,63,73,0.18)',
@@ -74,6 +77,10 @@ export const colors = {
     fieldBorder: 'rgba(237,234,227,0.25)',
     shadow: 'rgba(0,0,0,0.5)',
     overlay: 'rgba(28,31,29,0.7)',
+    // A step lighter than the screen (the card color) with a clearer border: a black
+    // shadow can't be seen on a dark screen, so these set the bar apart
+    tabBar: '#262A27',
+    tabBarBorder: 'rgba(255,255,255,0.15)',
     glass: 'rgba(28,31,29,0.85)',
     glassBorder: 'rgba(255,255,255,0.15)',
     track: 'rgba(237,234,227,0.18)',
@@ -126,6 +133,8 @@ export const typography = {
   labelLg: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 20 },
   labelMd: { fontFamily: fonts.semiBold, fontSize: 13, lineHeight: 16 },
   labelSm: { fontFamily: fonts.semiBold, fontSize: 11, lineHeight: 14 },
+  // The name under the active tab in the tab bar
+  labelTab: { fontFamily: fonts.semiBold, fontSize: 12, lineHeight: 16 },
 }
 
 export const spacing = {
@@ -146,3 +155,49 @@ export const radius = {
   cardLg: 48,
   pill: 9999,
 }
+
+// Height of the floating tab bar
+const TAB_BAR_HEIGHT = 64
+
+// The tab bar lies over the screen, so the content scrolls under it. It has two parts:
+// 1. a see-through strip over the whole width, from the bar's top edge down to the
+//    bottom of the screen; it dims whatever scrolls under it (getTabBarStyle)
+// 2. the white rounded bar with the icons, inside the strip (getTabBarShapeStyle)
+// getTabBarStyle is used in app/(tabs)/_layout.jsx and by a tab that changes the tab bar
+// for a while (Poznámky hides it while the parent writes), so that tab can give it back.
+// bottomInset = height of the system bar.
+export const getTabBarStyle = (palette, bottomInset) => ({
+  position: 'absolute',
+  height: getTabBarSpace(bottomInset),
+  // The icons sit in the bar: 8 above the system bar, 20 + 8 from the screen sides
+  paddingBottom: bottomInset + spacing.xs,
+  paddingHorizontal: spacing.screen + spacing.xs,
+  backgroundColor: palette.overlay,
+  borderTopWidth: 0,
+  elevation: 0,
+})
+
+// The white rounded bar with the icons (the tab bar's background, see above)
+export const getTabBarShapeStyle = (palette) => ({
+  position: 'absolute',
+  top: 0,
+  left: spacing.screen,
+  right: spacing.screen,
+  height: TAB_BAR_HEIGHT,
+  // The same corners as the series card on Home
+  borderRadius: radius.default + spacing.xs,
+  backgroundColor: palette.tabBar,
+  borderWidth: 1,
+  borderColor: palette.tabBarBorder,
+  // Soft shadow, as for other floating things (docs/DESIGN.md, „Depth")
+  shadowColor: palette.shadow,
+  shadowOffset: { width: 0, height: 4 },
+  shadowOpacity: 1,
+  shadowRadius: 12,
+  elevation: 4,
+})
+
+// How much of the screen bottom the tab bar covers (bar + gap + system bar).
+// A tab screen adds it to its bottom padding, so its last row isn't hidden under the bar.
+export const getTabBarSpace = (bottomInset) =>
+  TAB_BAR_HEIGHT + spacing.xs + bottomInset

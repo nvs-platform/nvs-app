@@ -12,8 +12,10 @@ import {
   spacing,
   typography,
   radius,
+  getTabBarStyle,
 } from '../../constants/theme'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useFocusEffect, useNavigation } from 'expo-router'
 import { format } from 'date-fns'
 import { ChevronDown, ChevronUp, Plus } from 'lucide-react-native'
@@ -107,7 +109,7 @@ const NotesScreen = () => {
   const today = format(new Date(), 'yyyy-MM-dd')
 
   // Keeping the writing card above the keyboard. Android changes the visible height
-  // (the keyboard, the tab bar), and on some phones the window doesn't shrink at all,
+  // (the keyboard), and on some phones the window doesn't shrink at all,
   // so the screen moves the list itself, smoothly.
   const scrollRef = useRef(null)
   // Where each card is in the list: { y, height } by label
@@ -218,14 +220,17 @@ const NotesScreen = () => {
   // comes. Otherwise it rides up on the keyboard and only then hides (tabBarHideOnKeyboard
   // waits for the keyboard), and the screen jumps. It comes back when the field closed.
   const navigation = useNavigation()
+  const insets = useSafeAreaInsets()
   const isTyping =
     writingLabel !== null || closingLabel !== null || editingId !== null
   useEffect(() => {
     navigation.setOptions({
-      // undefined = back to the tab bar's own style from app/(tabs)/_layout.jsx
-      tabBarStyle: isTyping ? { display: 'none' } : undefined,
+      // Back to the floating bar when done (undefined would wipe its style, not restore it)
+      tabBarStyle: isTyping
+        ? { display: 'none' }
+        : getTabBarStyle(palette, insets.bottom),
     })
-  }, [isTyping])
+  }, [isTyping, palette, insets.bottom])
 
   // Leaving the field: text left in it is saved too, then the field shrinks back
   // into the plus circle
@@ -282,9 +287,10 @@ const NotesScreen = () => {
         onScroll={(event) => {
           scrollY.current = event.nativeEvent.contentOffset.y
         }}
-        // The visible height changes with the keyboard and the tab bar. While opening,
-        // the list already moved at the tap, so it doesn't move again; after closing
-        // (the tab bar comes back) keep the card in view
+        // The visible height changes with the keyboard (the tab bar lies over the list,
+        // so it doesn't change it). While opening, the list already moved at the tap, so
+        // it doesn't move again; after closing keep the card in view. The card then sits
+        // where the keyboard's top edge was, well above the tab bar
         onLayout={(event) => {
           viewHeight.current = event.nativeEvent.layout.height
           scrollRef.current?.measureInWindow((x, y) => {

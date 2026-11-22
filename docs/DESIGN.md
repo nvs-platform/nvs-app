@@ -74,7 +74,7 @@ Whatever palette wins, the colors must keep good contrast (body text at least WC
 
 - Base rhythm of 8 px. Tokens: 2xs 4, xs 8, sm 12, md 16, lg 24, xl 32, 2xl 48.
 - Screen side margin is 20 px on phones (token `spacing.screen`) and 32 px on tablets.
-- Tab screens whose content starts with a page title (Poznámky, Průvodce, Profil) have
+- Tab screens whose content starts with a page title (Poznámky, Průvodce) have
   32 px (`xl`) above the title, so it doesn't sit on the header. Domů and Kalendář are
   laid out differently and keep 24 px.
 - Everything pressable dims to 70 % opacity while the finger is down (buttons scale
@@ -108,31 +108,57 @@ the back arrow on detail screens, and the headerless exercise player.
   The exercise library is not a tab; it opens from „Průvodce". The „Profil" tab was
   removed on 2026-11-15: it was meant for the therapist, who comes in phase 2, so it would
   stay an empty screen until then.
-- **The tab bar is a floating pill** (agreed 2026-11-15, not built yet; the user builds it
-  herself):
-  - A pill (`radius.pill`) that floats above the bottom edge, with `spacing.screen` (20)
-    on the sides and a gap above the system navigation bar / home indicator (safe area).
-    `card` fill, a 1 px `hairline` border and the soft floating shadow (see „Depth"), so
-    it reads in both light and dark mode. Colors only from `constants/theme.js`.
-  - **Size:** the pill is 72 px tall, icons are 26 px, each tab's touch area is about
-    68 × 72 px. No square, circle or background behind the icons; they sit straight on
-    the pill.
-  - **Inactive tabs:** only the icon in `textAlt`, centred vertically in the pill, no
-    label. Every tab keeps its name as `accessibilityLabel`, so a screen reader still
+- **The tab bar is a floating rounded bar** (agreed 2026-11-15; changed 2026-11-20 from a
+  pill to rounded corners and smaller, standard sizes). Built 2026-11-20 in
+  `app/(tabs)/_layout.jsx`, styles `getTabBarStyle` and `getTabBarShapeStyle` in
+  `constants/theme.js`. Each tab is `components/ui/TabBarButton.jsx` (icon, label and the
+  animation, core `Animated`, built 2026-11-22):
+  - 24 px corners (`radius.default + spacing.xs`, the same as the series card on Home,
+    so they match). It floats above the bottom edge with `spacing.screen` (20) on the
+    sides and 8 px (`spacing.xs`) above the system navigation bar / home indicator (safe
+    area; floating bars usually keep 8–16, so a thumb doesn't hit the system gesture).
+    White fill (token `tabBar`; changed 2026-11-20 from `card`, which looked yellowish)
+    and a 1 px border (token `tabBarBorder`, the same as `hairline` in light mode).
+    Colors only from `constants/theme.js`.
+  - **Shadow: stronger than the header's on purpose** (agreed 2026-11-22). The bar is
+    white on a white screen, so the shadow is what sets it apart: `palette.shadow`, 4 px
+    down, 12 px blur (Android `elevation: 4`). That is more than the soft shadow in
+    „Depth" and more than the header above the tabs.
+  - **Dark mode** (set 2026-11-22, seen on the emulator): the bar has the `card` color
+    (`tabBar` #262A27, a step lighter than the screen) and a clearer border
+    (`tabBarBorder`, white 15 %), because a black shadow can't be seen on a dark screen.
+  - **See-through strip behind the bar** (agreed on a mockup 2026-11-20): over the whole
+    width, from the bar's top edge down to the bottom of the screen, `overlay` (white
+    70 %). Content that scrolls under it (e.g. note text) turns pale, so it doesn't cut
+    sharply against the bar, but the parent still sees the page goes on. No blur: it
+    would need `expo-blur`, blur on Android is experimental, and on such a thin strip it
+    adds little.
+  - **Size:** the bar is 64 px tall, icons are 24 px, each tab can be tapped over the
+    bar's whole height. No square, circle or background behind the icons; they sit
+    straight on the bar.
+  - **Inactive tabs:** only the icon in `textAlt`, centred vertically in the bar, no
+    label. Every tab keeps its name as `tabBarAccessibilityLabel`, so a screen reader still
     reads all of them.
   - **Active tab:** the icon in `primary` sits a bit higher, and its label
-    (`labelMd`, 13 px, `primary`) is under it, near the bottom of the pill.
-  - **Animation when a tab is tapped** (agreed on a mockup 2026-11-15):
-    - The icon jumps up like a little hop: it rises above its final place and grows
-      slightly (about 1.15×), drops back a bit, then settles a little above the centre.
-      About 0.45 s in all.
-    - The label slides up from below the pill and fades in at the same time (about
-      0.3 s).
-    - The tab that was active before goes back: its icon moves down to the centre
-      and its label slides down and fades out. No hop for that one.
+    (`labelTab`, 12 px, `primary`, one line) is under it.
+  - **Pressed:** the tab gets lighter (opacity 0.7), like other buttons.
+  - **Animation when a tab is tapped** (a smooth glide, chosen on a mockup 2026-11-22;
+    a hop of the icon was tried first and felt too strong even when toned down):
+    - The icon glides 8 px up to its place, quick at the start and slowing down softly
+      at the end (0.3 s, easing `Easing.bezier(0.2, 0, 0, 1)`). No hop, no growing, no
+      bounce.
+    - The label slides up 6 px from below and fades in at the same time.
+    - The tab that was active before goes back the same way: its icon glides down to
+      the centre and its label slides down and fades out.
+    - Nothing moves when the tab bar first appears.
     - Tapping the tab that is already active does nothing.
-  - The pill lies over the screen content, so scrolling screens need extra bottom
-    padding (about the pill's height + its gap), or the last row hides under it.
+    - With motion turned off in the phone settings (reduce motion), the tab changes at
+      once, without the glide (the same as the note field).
+  - The strip with the bar lies over the screen (`position: 'absolute'`), so the content
+    scrolls under it. Every tab screen scrolls and adds `getTabBarSpace(insets.bottom)` to
+    its bottom padding (Domů, Kalendář, Průvodce), so its last row can come out from under
+    the bar, also with a big system font. Poznámky have a bigger bottom padding anyway
+    (about 40 % of the screen, for the keyboard).
   - It still hides while the keyboard is open (`tabBarHideOnKeyboard`).
 - **Top-level screens** (the tabs) have no back arrow. The header has the **avatar on the
   left** and a three-dots icon on the right that opens Nastavení. The avatar is the cat from the animal avatar set
@@ -378,7 +404,7 @@ the back arrow on detail screens, and the headerless exercise player.
   filled variants. Pass the icon as a component (`icon={Plus}` on `ThemedButton`).
   - Tab bar: `House`, `CalendarDays`, `NotebookPen`, `LibraryBig` (not `Compass`:
     it looks like the Safari icon, agreed 2026-11-20). The active tab
-    is shown by color (primary), a stroke of 2.5 instead of 2, a hop of the icon and
+    is shown by color (primary), a stroke of 2.5 instead of 2, a slightly higher icon and
     its label (see „Navigation and headers").
   - Header: `Ellipsis` (Nastavení). The avatar is an SVG file, not a Lucide icon.
   - Note rows (tab and panel): a small `Trash2` in `textAlt`, 18 px, deletes the note.
@@ -389,6 +415,45 @@ the back arrow on detail screens, and the headerless exercise player.
   - Player: `ChevronLeft`, `RotateCcw`, `Play` / `Pause` and `SkipForward`; play, pause
     and skip are filled (`fill` = the icon color) so they read as media buttons.
   - Good fits for later: `Leaf`, `Lightbulb` (parent tips), `Sprout` (progress).
+
+## Guide (Průvodce)
+
+Agreed with the user on 2026-11-15/20. Průvodce is an encyclopedia the parent opens
+rarely (see the brief), so it reads as „pick what interests you", not as steps in order.
+
+- **Tab screen:** page title „Průvodce", one intro line in `bodyMd`, `textAlt` („Když si
+  chcete něco ověřit nebo se dozvědět víc."), 24 px gap, then a **2 × 2 tile grid** with
+  a 12 px gap. Not a list: a list reads as a sequence.
+- **Tile:** 20 px padding, `radius.card` (32), content at the top (icon, 16 px gap,
+  title, 4 px, subtitle). Tiles in one row are as tall as the taller one; no fixed
+  height, no text pushed to the bottom. Icon: 20 px Lucide in a 40 px white circle.
+  Title 16/22 bold, subtitle `bodySm` in `textAlt`.
+
+  | Tile | Fill | Icon (color) | Subtitle |
+  | --- | --- | --- | --- |
+  | Neurovývojová stimulace | `mutedSurface` | `Sprout` (`secondary`) | Co to je a jak program funguje |
+  | Primární reflexy | `beige` | `Lightbulb` (`textAlt`) | Co reflexy dělají a proč je cvičíme |
+  | Knihovna cviků | `pinkSurface` | `Play` (`tertiaryStrong`) | Cviky Série 1 s vysvětlením |
+  | Další terapie a odborníci | `greySurface` | `Users` (`primary`) | Jak terapie probíhá a kdo pomůže |
+
+- **Article page** (template for the text pages: Neurovývojová stimulace, Další terapie
+  a odborníci, later others). Plain reading, no cards for the text.
+  - Header: back arrow and „Průvodce" only.
+  - Intro image (placeholder until real illustrations exist), `radius.card`, then the
+    title (`headlineLg`) and a lead of one or two short sentences (16/24, `textAlt`).
+    No colored intro block, no reading time (both tried and dropped 2026-11-20).
+  - **Contents** right under the lead: a `greySurface` box (20 px radius) with one row
+    per chapter, at least 48 px tall, title on the left and an `ArrowDown` in
+    `secondary` on the right; a tap scrolls to the chapter. No chapter numbers, no
+    chips (both dropped 2026-11-20).
+  - **Chapters** are separated by a full-width 8 px `greySurface` stripe. Heading
+    `headlineSm`, plain (no number, no icon), paragraphs `bodyLg`.
+  - **„V kostce"** closes every chapter: one sentence with the most important point in
+    a `mutedSurface` box (16 px radius), label „V kostce" with a `Bookmark` icon in
+    `secondary`. It is the only icon in the text, so it stands out.
+  - **Časté dotazy** at the end (optional): collapsible questions with `ChevronDown`,
+    rows divided by hairlines.
+  - All texts are placeholders until the specialist writes them.
 
 ## Exercise player
 
