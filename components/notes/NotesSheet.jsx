@@ -19,9 +19,10 @@ import { useEffect, useState } from 'react'
 import { seriesExercises } from '../../data/seriesExercises'
 import useBlurOnKeyboardHide from '../../hooks/useBlurOnKeyboardHide'
 
-// Room for the grab handle, header, field and gaps when the keyboard is open. The
-// field can grow from one line (48) to five (136), so 88 more for it
-const RESERVED_HEIGHT = 200 + 88
+// Room for the grab handle, header, a one-line field (48) and gaps when the keyboard
+// is open
+const RESERVED_HEIGHT = 200
+const ONE_LINE_FIELD = 48
 
 const NotesSheet = ({ ref, dateLabel, notes, onAdd, onDelete, onUpdate }) => {
   const palette = useColors()
@@ -88,6 +89,8 @@ const NotesSheet = ({ ref, dateLabel, notes, onAdd, onDelete, onUpdate }) => {
   // chips and the list get a max height and scroll; the field stays visible.
   const { height: windowHeight } = useWindowDimensions()
   const [keyboardHeight, setKeyboardHeight] = useState(0)
+  // How tall the field at the bottom is now (it grows with a long note)
+  const [fieldHeight, setFieldHeight] = useState(ONE_LINE_FIELD)
   useEffect(() => {
     const show = Keyboard.addListener('keyboardDidShow', (event) =>
       setKeyboardHeight(event.endCoordinates.height),
@@ -101,7 +104,12 @@ const NotesSheet = ({ ref, dateLabel, notes, onAdd, onDelete, onUpdate }) => {
     }
   }, [])
   const scrollMaxHeight =
-    windowHeight - keyboardHeight - insets.top - RESERVED_HEIGHT
+    windowHeight -
+    keyboardHeight -
+    insets.top -
+    RESERVED_HEIGHT -
+    // A longer note makes the field taller (up to 5 lines): the list gets less room
+    (fieldHeight - ONE_LINE_FIELD)
 
   return (
     <BottomSheet
@@ -290,13 +298,19 @@ const NotesSheet = ({ ref, dateLabel, notes, onAdd, onDelete, onUpdate }) => {
 
         {/* The field at the bottom (the same one as in the cards of the „Poznámky" tab);
             the cursor is in it as soon as the panel opens */}
-        <NoteField
-          value={texts[selectedLabel] || ''}
-          onChangeText={(text) => setTexts({ ...texts, [selectedLabel]: text })}
-          onAdd={addNote}
-          autoFocus={true}
-          accessibilityLabel={`Nová poznámka: ${selectedLabel}`}
-        />
+        <View
+          onLayout={(event) => setFieldHeight(event.nativeEvent.layout.height)}
+        >
+          <NoteField
+            value={texts[selectedLabel] || ''}
+            onChangeText={(text) =>
+              setTexts({ ...texts, [selectedLabel]: text })
+            }
+            onAdd={addNote}
+            autoFocus={true}
+            accessibilityLabel={`Nová poznámka: ${selectedLabel}`}
+          />
+        </View>
       </BottomSheetView>
     </BottomSheet>
   )
