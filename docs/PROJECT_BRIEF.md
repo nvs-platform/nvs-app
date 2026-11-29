@@ -180,10 +180,10 @@ and „Hotovo", not Home. Top to bottom:
   [DESIGN.md](DESIGN.md), „Navigation and headers"). The exercise library is not a tab; it
   opens from „Průvodce". The tab bar is for switching screens only; actions like „Cvičíme
   dnes" stay on the screen. The „Profil" tab was removed on 2026-11-15: it was meant for
-  the therapist, who comes in phase 2. Its content will live in Nastavení (see „Více"
-  below).
-- **Settings are not a tab.** A three-dots icon on the right of the header (shared by all tabs) opens the
-  „Více" menu (see below). On the left of the header is the avatar (the cat).
+  the therapist, who comes in phase 2. Its content will live in Nastavení (see
+  „Nastavení" below).
+- **Settings are not a tab.** A three-dots icon on the right of the header (shared by all tabs) opens
+  „Nastavení" (see below). On the left of the header is the avatar (the cat).
 - The welcome screen and the exercise player do not show the tab bar.
 
 ### Exercise player (core screen)
@@ -412,10 +412,11 @@ lead to:
 - **Co je neurovývojová stimulace:** what the method is and how the program works.
 - **Primární reflexy:** the reflex guide below.
 - **Knihovna cviků:** the exercise library below.
-- **Další terapie a odborníci:** general information on when and whom to ask for help.
-  No tests, checklists or statements about the child (see „Not a medical tool").
-  In phase 1 (agreed 2026-11-15): plain text pages that help the parent find their way
-  in the whole process (what the therapy looks like, who does what).
+- **Další terapie:** a short general description of other methods the parent may meet
+  around NVS (RMTi, vestibular and sensorimotor stimulation), plus a few questions about
+  combining them. No tests, checklists or statements about the child (see „Not a medical
+  tool"). Agreed 2026-11-24: no chapter on other specialists and no „how the therapy
+  works" chapter (that belongs to the NVS article); the questions stay about the methods.
 - **Můj terapeut** (phase 2).
 
 **Purpose** (agreed 2026-11-15): an **encyclopedia**, not a daily screen. The parent
@@ -476,22 +477,32 @@ in „Kalendář" (see „Calendar", therapy visit day).
 When the therapist ends the therapy, the plan disappears from the app and the parent sees
 a short message: „Program máte odcvičený. Další postup proberte se svým terapeutem."
 
-### More menu — „Více"
+### Settings — „Nastavení"
 
-Opens from the three-dots icon in the tab header. It is a plain screen with a list of
-links, without the tab bar. More items may be added later.
+Opens from the three-dots icon in the tab header (there is no separate „Více" menu,
+changed 2026-11-23). A plain list of rows, without the tab bar. Rows, look and behaviour
+in detail: [SETTINGS_PLAN.md](SETTINGS_PLAN.md).
 
-- **Připomínky:** a toggle „Připomínat cvičení" and a time picker „Čas upozornění"
-  (default 18:00), with „Vyber si čas, který vám doma vyhovuje." The time picker is
-  inactive when reminders are off.
-- **Nastavení:** in phase 1 it is almost empty. In phase 2 it holds **Můj účet**: the
-  signed-in e-mail, „Údaje účtu", „Změna hesla", „Odhlásit se".
-  **The profile also ends up here** (agreed 2026-11-15): whatever the removed „Profil" tab
-  was meant to hold (the therapist part in phase 2) goes into Nastavení, not into a tab
-  and not into „Průvodce", which stays a general encyclopedia. Switching between child
-  profiles stays on the avatar in the header.
-- **O aplikaci:** „O aplikaci Hravé reflexy", „Zásady ochrany osobních údajů",
-  „Podmínky používání".
+- **Phase 1, in this order:**
+  - **Zpětná vazba** — opens the phone's e-mail app (`mailto:`, no backend) with the
+    subject and the app version filled in.
+  - **Vzhled** — „Světlý", „Tmavý", „Podle systému" in a bottom sheet.
+  - **Smazat data** — deletes the exercise records and notes after a confirmation in a
+    bottom sheet. Replaces the development skull button before release.
+  - **O aplikaci** — a screen with the logo, the version, a few short sentences (what the
+    app is, the data stay in the phone) and a link to the project website. No terms of
+    use and no privacy policy for now; Google Play will need a privacy-policy link before
+    release.
+- **Later (still phase 1):** **Připomínky** — a toggle „Připomínat cvičení" and a time
+  picker „Čas upozornění" (default 18:00), with „Vyber si čas, který vám doma vyhovuje."
+  The time picker is inactive when reminders are off. Also „Novinky ve verzi".
+- **Phase 2:** **Můj účet** — the signed-in e-mail, „Údaje účtu", „Změna hesla",
+  „Odhlásit se". **The profile also ends up here** (agreed 2026-11-15): whatever the
+  removed „Profil" tab was meant to hold (the therapist part in phase 2) goes into
+  Nastavení, not into a tab and not into „Průvodce", which stays a general encyclopedia.
+  Switching between child profiles stays on the avatar in the header.
+- **Not in Settings** (decided 2026-11-23): sounds and vibrations, rating the app,
+  sharing, exercise settings (tempo, length), export, bigger font.
 
 ## 6. Data model (derived)
 
@@ -500,7 +511,8 @@ In phase 1 everything is stored locally on the device with AsyncStorage, behind 
 (`'yyyy-MM-dd'` strings), written when the „Hotovo" screen opens. The full exercise record
 below (series, day, exercise, status) replaces it when the manual record is built.
 
-- **Settings:** reminder enabled and reminder time.
+- **Settings:** appearance (`light` / `dark` / `system`), reminder enabled and reminder
+  time.
 - **Account (family)** (phase 2): e-mail and password. Settings and records sync to it.
 - **Child profile** (phase 2): nickname and avatar picture only. Exercise
   records and program progress belong to a profile.
