@@ -429,18 +429,22 @@ rarely (see the brief), so it reads as „pick what interests you", not as steps
   height, no text pushed to the bottom. Icon: 20 px Lucide in a 40 px white circle.
   Title 16/22 bold, subtitle `bodySm` in `textAlt`.
 
+  The first tile says only „NVS" (agreed 2026-11-23): the full word „Neurovývojová"
+  broke oddly in the narrow tile, so it moved to the smaller subtitle.
+
   | Tile | Fill | Icon (color) | Subtitle |
   | --- | --- | --- | --- |
-  | Neurovývojová stimulace | `mutedSurface` | `Sprout` (`secondary`) | Co to je a jak program funguje |
+  | NVS | `mutedSurface` | `Sprout` (`secondary`) | Neurovývojová stimulace, co to vlastně je |
   | Primární reflexy | `beige` | `Lightbulb` (`textAlt`) | Co reflexy dělají a proč je cvičíme |
   | Knihovna cviků | `pinkSurface` | `Play` (`tertiaryStrong`) | Cviky Série 1 s vysvětlením |
-  | Další terapie a odborníci | `greySurface` | `Users` (`primary`) | Jak terapie probíhá a kdo pomůže |
+  | Další terapie | `greySurface` | `Users` (`primary`) | Jiné metody, se kterými se setkáte |
 
-- **Article page** (template for the text pages: Neurovývojová stimulace, Další terapie
-  a odborníci, later others). Plain reading, no cards for the text.
+- **Article page** (template for the text pages: Neurovývojová stimulace, Další terapie,
+  later others). Plain reading, no cards for the text.
   - Header: back arrow and „Průvodce" only.
   - Intro image (placeholder until real illustrations exist), `radius.card`, then the
-    title (`headlineLg`) and a lead of one or two short sentences (16/24, `textAlt`).
+    title (`headlineLg`) and a lead of one or two short sentences (`bodyLg` in `fonts.medium`, `text`
+    color: one step above the paragraphs).
     No colored intro block, no reading time (both tried and dropped 2026-11-20).
   - **Contents** right under the lead: a `greySurface` box (20 px radius) with one row
     per chapter, at least 48 px tall, title on the left and an `ArrowDown` in
@@ -452,7 +456,8 @@ rarely (see the brief), so it reads as „pick what interests you", not as steps
     a `mutedSurface` box (16 px radius), label „V kostce" with a `Bookmark` icon in
     `secondary`. It is the only icon in the text, so it stands out.
   - **Časté dotazy** at the end (optional): collapsible questions with `ChevronDown`,
-    rows divided by hairlines.
+    rows divided by hairlines. Questions are `bodyLg` bold, at least as big as the
+    answers (`bodyLg`).
   - All texts are placeholders until the specialist writes them.
 
 ## Exercise player

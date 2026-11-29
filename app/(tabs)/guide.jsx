@@ -1,15 +1,23 @@
-import { ScrollView, StyleSheet } from 'react-native'
+import { ScrollView, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { spacing, typography, getTabBarSpace } from '../../constants/theme'
-import { Link } from 'expo-router'
+import { router } from 'expo-router'
+import { Lightbulb, Play, Sprout, Users } from 'lucide-react-native'
+import {
+  useColors,
+  spacing,
+  typography,
+  getTabBarSpace,
+} from '../../constants/theme'
 
 //themed components
 import ThemedView from '../../components/ui/ThemedView'
 import ThemedText from '../../components/ui/ThemedText'
-import ThemedButton from '../../components/ui/ThemedButton'
+
+import GuideTile from '../../components/guide/GuideTile'
 
 const GuideScreen = () => {
   const insets = useSafeAreaInsets()
+  const palette = useColors()
 
   return (
     <ThemedView style={styles.screen}>
@@ -27,17 +35,49 @@ const GuideScreen = () => {
           Průvodce
         </ThemedText>
 
-        <Link href="/info-nvs" asChild>
-          <ThemedButton title="Neurovývojová stimulace" style={styles.button} />
-        </Link>
+        <ThemedText style={styles.intro}>
+          Když si chcete něco ověřit nebo se dozvědět víc.
+        </ThemedText>
 
-        <Link href="/reflexes" asChild>
-          <ThemedButton title="Primární reflexy" style={styles.button} />
-        </Link>
+        <View style={styles.grid}>
+          <View style={styles.row}>
+            <GuideTile
+              title="NVS"
+              subtitle="Neurovývojová stimulace, co to vlastně je"
+              Icon={Sprout}
+              iconColor={palette.secondary}
+              fill={palette.mutedSurface}
+              onPress={() => router.push('/guide/nvs')}
+            />
+            <GuideTile
+              title="Primární reflexy"
+              subtitle="Co reflexy dělají a proč je cvičíme"
+              Icon={Lightbulb}
+              iconColor={palette.textAlt}
+              fill={palette.beige}
+              onPress={() => router.push('/guide/reflexes')}
+            />
+          </View>
 
-        <Link href="/library" asChild>
-          <ThemedButton title="Knihovna cviků" style={styles.button} />
-        </Link>
+          <View style={styles.row}>
+            <GuideTile
+              title="Knihovna cviků"
+              subtitle="Cviky Série 1 s vysvětlením"
+              Icon={Play}
+              iconColor={palette.tertiaryStrong}
+              fill={palette.pinkSurface}
+              onPress={() => router.push('/library')}
+            />
+            <GuideTile
+              title="Další terapie"
+              subtitle="Jiné metody, se kterými se setkáte"
+              Icon={Users}
+              iconColor={palette.primary}
+              fill={palette.greySurface}
+              onPress={() => router.push('/guide/therapies')}
+            />
+          </View>
+        </View>
       </ScrollView>
     </ThemedView>
   )
@@ -50,16 +90,22 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   container: {
-    alignItems: 'center',
     paddingHorizontal: spacing.screen,
     paddingTop: spacing.xl,
-    gap: 15,
   },
   title: {
     ...typography.headlineLg,
     alignSelf: 'flex-start',
   },
-  button: {
-    alignSelf: 'stretch',
+  intro: {
+    marginTop: spacing.xs,
+    marginBottom: spacing.lg,
+  },
+  grid: {
+    gap: spacing.sm,
+  },
+  row: {
+    flexDirection: 'row',
+    gap: spacing.sm,
   },
 })

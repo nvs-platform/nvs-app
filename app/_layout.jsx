@@ -93,11 +93,9 @@ const RootLayout = () => {
           options={{ title: 'Knihovna cviků' }}
         />
         <Stack.Screen name="library/starfish" options={{ title: 'Hvězdice' }} />
-        <Stack.Screen name="reflexes" options={{ title: 'Primární reflexy' }} />
-        <Stack.Screen
-          name="info-nvs"
-          options={{ title: 'Neurovývojová stimulace' }}
-        />
+        <Stack.Screen name="guide/reflexes" options={{ title: 'Průvodce' }} />
+        <Stack.Screen name="guide/nvs" options={{ title: 'Průvodce' }} />
+        <Stack.Screen name="guide/therapies" options={{ title: 'Průvodce' }} />
         <Stack.Screen name="settings" options={{ title: 'Nastavení' }} />
         <Stack.Screen name="journey" options={{ title: 'Vaše cesta' }} />
       </Stack>
