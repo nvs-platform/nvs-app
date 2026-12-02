@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useColors, typography, spacing, radius } from '../../constants/theme'
 
-// Pill button. variant: 'primary' | 'secondary' | 'encouragement';
+// Pill button. variant: 'primary' | 'secondary' | 'encouragement' | 'danger' | 'outline';
 // icon: a Lucide icon before the title; count: a number in a circle on the right
 const ThemedButton = ({
   title,
@@ -25,6 +25,14 @@ const ThemedButton = ({
     backgroundColor = palette.tertiary
     textColor = palette.text
   }
+  if (variant === 'danger') {
+    backgroundColor = palette.error
+    textColor = palette.onPrimary
+  }
+  if (variant === 'outline') {
+    backgroundColor = 'transparent'
+    textColor = palette.text
+  }
 
   return (
     <Pressable
@@ -37,6 +45,10 @@ const ThemedButton = ({
         variant === 'secondary' && {
           borderWidth: 1,
           borderColor: palette.hairline,
+        },
+        variant === 'outline' && {
+          borderWidth: 1.5,
+          borderColor: palette.fieldBorder,
         },
         pressed && styles.pressed,
         disabled && styles.disabled,

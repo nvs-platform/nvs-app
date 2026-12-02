@@ -194,6 +194,11 @@ the back arrow on detail screens, and the headerless exercise player.
   shadow.
 - **Encouragement button:** apricot fill with dark text. Use it only for completion
   moments.
+- **Danger button** (`variant="danger"`, added 2026-12-02): `error` fill with
+  `onPrimary` text, no shadow. Only for an action that can't be undone („Smazat" data).
+- **Outline button** (`variant="outline"`): transparent fill, `text` color, a 1.5 px
+  `fieldBorder` border (grey, chosen over the sage `secondary` on 2026-12-02). The safe
+  second choice next to a danger button („Zrušit").
 - **Chips:** pill shape, 36 px tall, icon plus label. Inactive chips are beige; active
   chips are sage with white text.
 - **Home „Dnes" card:** `greySurface` fill (ready state), 32 px radius, `lg` padding. Heading „Dnes" with a
@@ -233,6 +238,12 @@ the back arrow on detail screens, and the headerless exercise player.
   with a plain „Zrušit" text button under it (at least 48 px tall). Agreed 2026-11-09.
   Exception: the notes panel saves itself and has a close cross instead (see
   „Notes panel").
+  Exception: „Smazat data" in Nastavení (`components/settings/DeleteDataSheet.jsx`,
+  2026-12-02) can't be undone, so its buttons are a red danger „Smazat" and an outline
+  „Zrušit", and its warning text is `bodyMd`, not the small hint. After deleting, the
+  same sheet switches to a done state (a 64 px `mutedSurface` circle with a `Check` in
+  `secondary`, „Data jsou smazaná", a primary „Hotovo") instead of a system `Alert`,
+  which looks foreign in the app; `Alert` stays only for errors.
   Built with `BottomSheet` from `@expo/ui/community/bottom-sheet`: a native sheet with
   the system grab handle, a dimmed background, pull-down, tap-outside and back-button
   dismiss; the sheet is as tall as its content and keeps the bottom safe-area inset.
