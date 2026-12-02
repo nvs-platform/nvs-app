@@ -96,7 +96,8 @@ const RootLayout = () => {
         <Stack.Screen name="guide/reflexes" options={{ title: 'Průvodce' }} />
         <Stack.Screen name="guide/nvs" options={{ title: 'Průvodce' }} />
         <Stack.Screen name="guide/therapies" options={{ title: 'Průvodce' }} />
-        <Stack.Screen name="settings" options={{ title: 'Nastavení' }} />
+        <Stack.Screen name="settings/index" options={{ title: 'Nastavení' }} />
+        <Stack.Screen name="settings/about" options={{ title: 'O aplikaci' }} />
         <Stack.Screen name="journey" options={{ title: 'Vaše cesta' }} />
       </Stack>
     </>

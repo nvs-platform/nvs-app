@@ -4,7 +4,7 @@ Agreed 2026-11-23. Mockups were made in the chat (not in Stitch).
 
 ## What we decided
 
-- The screen `app/settings.jsx` (opens from the three dots in the tab header) is a plain
+- The screen `app/settings/index.jsx` (opens from the three dots in the tab header) is a plain
   list of **four rows**, in this order:
 
   | Icon (Lucide)  | Title          | Grey subtitle            | Tap opens                 |
@@ -12,7 +12,7 @@ Agreed 2026-11-23. Mockups were made in the chat (not in Stitch).
   | `Mail`         | Zpětná vazba   | Napište nám e-mail       | the phone's e-mail app    |
   | `Moon`         | Vzhled         | the current choice       | a bottom sheet            |
   | `Trash2`       | Smazat data    | Záznamy i poznámky       | a bottom sheet            |
-  | `Info`         | O aplikaci     | Verze 1.0.0              | a new screen `app/about.jsx` |
+  | `Info`         | O aplikaci     | Verze 1.0.0              | a new screen `app/settings/about.jsx` |
 
 - **Look of a row** (like a well-known photo app's settings): outline icon, title in
   `fonts.semiBold`, grey subtitle below it, a light chevron on the right. **No card
@@ -55,19 +55,19 @@ Agreed 2026-11-23. Mockups were made in the chat (not in Stitch).
   - This also solves filming mockup videos: with the reset in Settings, the skull can be
     removed from the header earlier.
 
-### O aplikaci (`app/about.jsx`)
+### O aplikaci (`app/settings/about.jsx`)
 
 A detail screen with a back arrow and the title „O aplikaci". From top to bottom:
 
 1. the logo (`components/ui/ThemedLogo.jsx`, it switches light / dark itself)
 2. „Hravé reflexy na doma" and a grey „verze 1.0.0"
-3. one sentence on what the app is: „Pár minut společného pohybu s dítětem každý den."
-   (chosen 2026-12-02; may be rewritten later)
-4. „Vaše data zůstávají jen v tomto telefonu." (true in phase 1)
-5. „Aplikace nenahrazuje odbornou terapii." (same as the Guide disclaimer)
-6. a row „Web projektu" with an external-link icon → https://nvs-platform.github.io/nvs-web/
+3. „Aplikace nenahrazuje odbornou terapii." (same as the Guide disclaimer)
+4. a row „Web projektu" with an external-link icon → https://nvs-platform.github.io/nvs-web/,
+   between two hairlines; if the browser doesn't open, an `Alert` shows the address
 
-The ReactGirls line was dropped (2026-12-02).
+Built 2026-12-02. Dropped the same day: the sentence on what the app is („Pár minut
+společného pohybu s dítětem každý den."), „Vaše data zůstávají jen v tomto telefonu." and
+the ReactGirls line.
 
 No terms of use and no privacy policy for now — there are none. Google Play will ask for
 a privacy-policy link before release; a simple page on the web is enough then.
@@ -76,9 +76,9 @@ a privacy-policy link before release; a simple page on the web is enough then.
 
 1. `components/settings/SettingsRow.jsx` — dumb row: `icon`, `title`, `subtitle`,
    `onPress`.
-2. `app/settings.jsx` — the four rows with hairlines between them.
+2. `app/settings/index.jsx` — the four rows with hairlines between them.
 3. Zpětná vazba — `mailto:` with the version, `Alert` fallback.
-4. `app/about.jsx` — logo, texts, the web link.
+4. `app/settings/about.jsx` — logo, texts, the web link.
 5. Smazat data — the sheet; in development it calls the same reset as `DevButton`.
 6. Vzhled — the sheet, saving the choice, `Appearance.setColorScheme`, `app.json` to
    `"automatic"`, then a pass over all screens in dark.
