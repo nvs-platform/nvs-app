@@ -164,8 +164,20 @@ the back arrow on detail screens, and the headerless exercise player.
   left** and a three-dots icon on the right that opens Nastavení. The avatar is the cat from the animal avatar set
   (`assets/img/avatar-cat.svg`, 36 px, shown with `expo-image`): an amber circle with a thin
   amber ring, so it doesn't fade into the white header (agreed 2026-11-07). The avatar is for **switching
-  between child profiles** (one parent, several children), not a way to Nastavení. In phase 1 it is only a placeholder
+  between child profiles** (one parent, several children), not a way to Nastavení. Today it is only a placeholder
   with no action. A large title or a short greeting fits here.
+  - **Profile switching (agreed 2026-11-30 on an interactive mockup, not built yet):**
+    a tap on the avatar slides a **card out from under the avatar** (`card` fill, about
+    200 px wide, radius 20, soft shadow). It grows from the avatar (scale about 0.9 → 1
+    and a few pixels down, about 250 ms, a small springy settle at the end) and the rows
+    fade in a moment after it. The card lists **only the other profiles** (the chosen
+    one is in the header): each row is the avatar (36 px) with the nickname next to it,
+    at least 48 px tall. The rest of the screen dims slightly; a tap outside the card
+    closes it. Picking a profile closes the card and the header and the tabs switch to
+    that profile. With reduce motion on, the card just appears, without sliding.
+  - **Avatars:** the cat (Miuška) and the owl (Tester, `assets/img/avatar-owl.svg`):
+    the same style, a soft circle with a thin ring and a simple figure; the owl in sage
+    green (`#E8EDE3` / `#788A6D`) so the two are told apart at a glance.
 - **Detail screens** (exercise detail, one note, a guide chapter) get the standard back
   arrow on the left of the header. The bottom „Zpět" links go away.
 - **Exercise player** has no header: the video fills the whole screen and the controls

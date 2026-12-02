@@ -15,14 +15,30 @@ section 5 are a starting point that can change during implementation.
   integration of **primary (primitive) reflexes**.
 - **Users:** the **parent** is the main user and operates the app. The **child** mainly
   watches the exercise videos.
-- **Child profiles (phase 2):** one parent with several children uses one app. Each child
+- **Child profiles:** one parent with several children uses one app. Each child
   has their own profile with their own program progress, and the parent switches between
   them with the avatar in the header. A profile holds **only a nickname** (it doesn't have
-  to be the real name) **and an avatar picture**, nothing else. They are built in
-  phase 2; phase 1 only prepares for them (avatar placeholder, records that can later be
-  assigned to a profile).
+  to be the real name) **and an avatar picture**, nothing else.
   When creating a profile, the parent **picks the avatar from a set of animal avatars**
-  (idea from 2026-11-07). Phase 1 uses the cat from that set as the header placeholder.
+  (idea from 2026-11-07).
+  - **Planned now, in phase 1 (decided 2026-11-30, not built yet):** switching profiles is
+    pulled forward from phase 2, so the app can be tested on two children with different
+    programs before login exists. There are **two fixed profiles** written in the code,
+    with no screen for creating or editing profiles:
+    - **Miuška** with the cat (`assets/img/avatar-cat.svg`): the daughter, who has her own
+      program (the „vrtulník" exercises).
+    - **Tester** with the owl (`assets/img/avatar-owl.svg`, made 2026-11-30): the
+      tester, with the current program. Everything already saved on the device (exercise
+      records and notes) belongs to Tester; Miuška starts empty.
+  - Each profile has its own **program** (exercises and videos), its own **exercise
+    records** (the calendar and series progress), its own **notes** (with labels from its
+    own exercises) and its own list of **things needed** for exercising (see „Co budeme
+    potřebovat"). Settings stay shared.
+  - The app remembers the last chosen profile and opens with it.
+  - Switching works as described in „Navigation and headers" in [DESIGN.md](DESIGN.md):
+    a tap on the avatar slides out a list of the other profiles under it.
+  - Login and accounts stay in phase 2. Later a profile simply moves under the parent's
+    account; nothing is rebuilt.
 - **Feel:** trustworthy and clear for adults, friendly and safe for small children.
   It should feel like a quality tool for parents, **not a game for toddlers**. Exercise is
   framed as a calm daily ritual, not as therapy.
@@ -42,10 +58,10 @@ section 5 are a starting point that can change during implementation.
 The app is built in phases. Build the basic version first and keep later phases in mind,
 but don't implement them early.
 
-| Phase                           | Scope                                                                                                                                                                                                                                                                                                                        |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **1 — Basic version (current)** | Core app on the device: Home / Today, exercise player (completion), program progress, calendar and manual records, notes, exercise library, reflex guide, settings (reminders). Data is stored **locally on the device**. Exercise **videos are bundled in the app**. There is **no backend, no login and no gamification**. |
-| **2 — Later**                   | **Backend and accounts:** sign-in, registration, password reset and data sync. **Videos are served from the backend.** **Child profiles:** one parent, several children, switched via the avatar. **Gamification:** motivating elements for the family; the form is not designed yet. Other extensions as decided.           |
+| Phase                           | Scope                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1 — Basic version (current)** | Core app on the device: Home / Today, exercise player (completion), program progress, calendar and manual records, notes, exercise library, reflex guide, settings (reminders). Data is stored **locally on the device**. Exercise **videos are bundled in the app**. There is **no backend, no login and no gamification**.                                                        |
+| **2 — Later**                   | **Backend and accounts:** sign-in, registration, password reset and data sync. **Videos are served from the backend.** **Child profiles:** creating and editing profiles (two fixed profiles and switching via the avatar are pulled into phase 1, see section 1). **Gamification:** motivating elements for the family; the form is not designed yet. Other extensions as decided. |
 
 Keep phase 1 code ready for phase 2:
 
@@ -99,7 +115,7 @@ Agreed with the user on 2026-11-08 (replaces the earlier „12 series × 7 days"
   preselected. Only the day is recorded, not single exercises (see „Manual record").
 - **Reminders:** on first launch (in phase 2, on first sign-in), ask whether the parent wants exercise reminders and at
   what time. This can be changed later in Settings.
-- **Out of scope for phase 1:** backend, accounts and login, gamification (see section 2), multiple child profiles, therapist accounts, subscriptions or
+- **Out of scope for phase 1:** backend, accounts and login, gamification (see section 2), creating and editing child profiles (the two fixed profiles are in phase 1, see section 1), therapist accounts, subscriptions or
   payments, social login, advanced notification schedules, search, filters and sorting in
   the exercise library.
 
@@ -124,9 +140,9 @@ and „Hotovo", not Home. Top to bottom:
 
 - **Header:** avatar on the left (switching between child profiles; in phase 1 only a
   placeholder, see „Navigation and headers" in [DESIGN.md](DESIGN.md)), the child's
-  **nickname** in the middle and the three dots on the right. In phase 1 the nickname is a
-  fixed placeholder („Miuška"); in phase 2 it comes from the child profile (nickname only,
-  see section 1). The earlier idea of a changing greeting („Dobré odpoledne") was dropped
+  **nickname** in the middle and the three dots on the right. Today the nickname is a
+  fixed placeholder („Miuška"); with the planned profiles (section 1) the avatar and the
+  nickname are those of the chosen profile (Miuška or Tester). The earlier idea of a changing greeting („Dobré odpoledne") was dropped
   on 2026-11-08.
 - **„Dnes" card** (first on the screen): heading „Dnes", the line „Série 1 · 3. den · asi 5
   minut" and the wide primary button **„Cvičíme dnes"** with a play icon. This is the main
@@ -185,6 +201,28 @@ and „Hotovo", not Home. Top to bottom:
 - **Settings are not a tab.** A three-dots icon on the right of the header (shared by all tabs) opens
   „Nastavení" (see below). On the left of the header is the avatar (the cat).
 - The welcome screen and the exercise player do not show the tab bar.
+
+### Getting ready — „Co budeme potřebovat" (planned 2026-11-30, not built yet)
+
+A short game for the **child** between „Začít cvičení" and the exercises: the child
+gets the things needed for today's exercises ready. The screen is the same for the whole
+app; only the list of things differs by program (each profile has its own, see
+section 1). The flow:
+
+1. „Začít cvičení" on Home.
+2. **Greeting video:** the guide girl (the doll, `assets/videos/reference-character.jpg`)
+   says hello. The greeting moves here, out of the player's video list.
+3. **„Co budeme potřebovat":** at the top a video in which the doll names today's things
+   („Dnes ke cvičení budeme potřebovat…"); no speech bubble and no text to read, because
+   the children can't read yet. Below it, **large picture tiles** of the things (ball,
+   mat…). The child brings a thing and taps its tile, which ticks it off with a small
+   happy animation.
+4. When **everything is ticked**, the doll's video „Máme všechno, tak pojďme cvičit!"
+   plays and then the **player starts by itself** with the exercises, without a button.
+5. When the program needs no things, the screen is skipped.
+
+Until the doll videos exist, a still picture of the doll stands in for them. This is
+not gamification: no points, badges or collecting.
 
 ### Exercise player (core screen)
 
@@ -514,8 +552,12 @@ below (series, day, exercise, status) replaces it when the manual record is buil
 - **Settings:** appearance (`light` / `dark` / `system`), reminder enabled and reminder
   time.
 - **Account (family)** (phase 2): e-mail and password. Settings and records sync to it.
-- **Child profile** (phase 2): nickname and avatar picture only. Exercise
-  records and program progress belong to a profile.
+- **Child profile:** nickname and avatar picture only. Exercise records, notes and
+  program progress belong to a profile. Planned for phase 1 (section 1): two fixed
+  profiles in `data/`, each pointing to its program; the chosen profile is remembered on
+  the device.
+- **Things needed:** per program, a list of things for „Co budeme potřebovat" (name and
+  picture).
 - **Program:** series in a fixed order. Each series has a set of exercises (usually 4)
   and a guide length of about 30 days.
 - **Current series:** which series the parent has chosen and the date they started it.
@@ -574,6 +616,19 @@ are placeholders from Pexels (author Ivan S) and will be replaced.
   originals.
 
 ## 8. Open questions and known inconsistencies
+
+- **Profiles and „Co budeme potřebovat" (planned 2026-11-30), still open:**
+  - Which of the 10 „vrtulník" exercises Miuška does each day (the program has 4 per
+    day).
+  - The list of things needed for each program, and whether the pictures are drawn or
+    photographed.
+  - The doll videos (greeting, „Co budeme potřebovat" for each program, „Pojďme
+    cvičit") are made by the user; until then a still picture of the doll.
+  - The „vrtulník" originals are landscape 1920×1080. A plain 9:16 crop cuts the child
+    off (they lie down and roll sideways). Two options were shown: the whole video on a
+    blurred copy of itself, or the same slightly zoomed in. Not chosen yet.
+  - The „vrtulník" videos show the child's face: fine for testing at home, consent is
+    needed before anyone else gets the app.
 
 - **Colors are not final.** See [DESIGN.md](DESIGN.md).
 - Exercise detail, reflex guide chapters and „Na co si dát pozor" contain placeholder or
