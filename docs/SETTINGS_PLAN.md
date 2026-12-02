@@ -61,12 +61,13 @@ A detail screen with a back arrow and the title „O aplikaci". From top to bott
 
 1. the logo (`components/ui/ThemedLogo.jsx`, it switches light / dark itself)
 2. „Hravé reflexy na doma" and a grey „verze 1.0.0"
-3. one sentence on what the app is, e.g. „Krátká pohybová cvičení pro rodiče a děti na
-   doma."
+3. one sentence on what the app is: „Pár minut společného pohybu s dítětem každý den."
+   (chosen 2026-12-02; may be rewritten later)
 4. „Vaše data zůstávají jen v tomto telefonu." (true in phase 1)
-5. optional: „Aplikace nenahrazuje odbornou terapii." (same as the Guide disclaimer)
+5. „Aplikace nenahrazuje odbornou terapii." (same as the Guide disclaimer)
 6. a row „Web projektu" with an external-link icon → https://nvs-platform.github.io/nvs-web/
-7. optional, small and grey: „Vzniká v rámci mentoringu ReactGirls"
+
+The ReactGirls line was dropped (2026-12-02).
 
 No terms of use and no privacy policy for now — there are none. Google Play will ask for
 a privacy-policy link before release; a simple page on the web is enough then.
@@ -86,7 +87,4 @@ After each screen: run the `mobile-ux-reviewer` agent and fix its 🔴 findings.
 
 ## Open
 
-- Texts on „O aplikaci": keep „Aplikace nenahrazuje odbornou terapii." (point 5)? Keep
-  the ReactGirls line (point 7)? Is „Krátká pohybová cvičení pro rodiče a děti na doma."
-  the right sentence for point 3?
-- Who writes it: she herself with explanations, or me.
+- Who writes it: she herself, piece by piece with explanations (steps 1–3 done so).

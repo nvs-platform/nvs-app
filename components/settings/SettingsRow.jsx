@@ -27,7 +27,7 @@ const SettingsRow = ({ Icon, title, subtitle, onPress }) => {
         <ThemedText style={styles.subtitle}>{subtitle}</ThemedText>
       </View>
 
-      <ChevronRight size={20} color={palette.textAlt} strokeWidth={2} />
+      <ChevronRight size={20} color={palette.secondary} strokeWidth={2} />
     </Pressable>
   )
 }
