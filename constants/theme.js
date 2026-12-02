@@ -99,8 +99,8 @@ export const colors = {
 }
 
 // Returns the light or dark palette, depending on the phone's setting.
-// Note: app.json has "userInterfaceStyle": "light" during development, so this is
-// always light for now. In production it will be "automatic".
+// app.json has "userInterfaceStyle": "automatic"; the parent can also force light or
+// dark in Nastavení → Vzhled (Appearance.setColorScheme in app/_layout.jsx).
 export const useColors = () => {
   const scheme = useColorScheme()
   return scheme === 'dark' ? colors.dark : colors.light

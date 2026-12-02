@@ -41,7 +41,8 @@ Agreed 2026-11-23. Mockups were made in the chat (not in Stitch).
   `components/home/RecordSheet.jsx` and the notes panel. One kind of window across the
   app; easy to reach with the thumb. (Android would use a centred dialog for deleting,
   iOS a sheet from the bottom; we chose consistency inside the app.)
-- **Vzhled:** title „Vzhled", three radio rows „Světlý", „Tmavý", „Podle systému". A tap
+- **Vzhled:** title „Vzhled", three preview tiles „Světlý", „Tmavý", „Podle systému"
+  (changed from radio rows on 2026-12-02, look in `docs/DESIGN.md` „Sheets"). A tap
   changes the look at once and closes the sheet; no button. The choice is saved through
   `storage/records.js` and set with `Appearance.setColorScheme` on start. `app.json`
   needs `userInterfaceStyle: "automatic"`, otherwise dark never turns on. All screens

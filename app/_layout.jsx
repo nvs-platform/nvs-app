@@ -1,10 +1,12 @@
+import { useEffect } from 'react'
 import { router, Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Appearance, Pressable, StyleSheet, View } from 'react-native'
 import { Ellipsis } from 'lucide-react-native'
 import { Image } from 'expo-image'
 import DevButton from '../components/DevButton'
 import { useColors, fonts } from '../constants/theme'
+import { getAppearance } from '../storage/records'
 import '../constants/calendarLocale'
 
 import {
@@ -30,6 +32,14 @@ const RootLayout = () => {
     // Only for quiet hints, e.g. „Zatím tu nic není" in an empty notes card
     NunitoSans_400Regular_Italic,
   })
+
+    // Switches the app to the look chosen in Nastavení, once when it starts
+  useEffect(() => {
+    const loadAppearance = async () => {
+      Appearance.setColorScheme(await getAppearance())
+    }
+    loadAppearance()
+  }, [])
 
   // Wait until the fonts are loaded, so the text doesn't start in the system font
   if (!loaded && !error) {

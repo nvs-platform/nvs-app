@@ -1,16 +1,24 @@
-import { useRef } from 'react'
-import { Alert, Linking, StyleSheet, View } from 'react-native'
+import { useEffect, useRef, useState } from 'react'
+import { Alert, Appearance, Linking, StyleSheet, View } from 'react-native'
 import Constants from 'expo-constants'
 import { router } from 'expo-router'
 import { Info, Mail, Moon, Trash2 } from 'lucide-react-native'
 import { spacing } from '../../constants/theme'
-import { clearExerciseRecords, clearNotes } from '../../storage/records'
+import {
+  clearExerciseRecords,
+  clearNotes,
+  getAppearance,
+  saveAppearance,
+} from '../../storage/records'
 
 //themed components
 import ThemedView from '../../components/ui/ThemedView'
 
 import SettingsRow from '../../components/settings/SettingsRow'
 import DeleteDataSheet from '../../components/settings/DeleteDataSheet'
+import AppearanceSheet, {
+  APPEARANCE_OPTIONS,
+} from '../../components/settings/AppearanceSheet'
 
 const FEEDBACK_EMAIL = 'nvs-platform@seznam.cz'
 
@@ -55,6 +63,31 @@ const SettingsScreen = () => {
     }
   }
 
+  // The window „Vzhled", opened by its row
+  const appearanceSheetRef = useRef(null)
+  // The chosen look: 'light', 'dark' or 'auto'; loaded from the phone on open
+  const [appearance, setAppearance] = useState('auto')
+  // Its Czech name for the row subtitle, e.g. „Podle systému"
+  const appearanceLabel = APPEARANCE_OPTIONS.find(
+    (option) => option.value === appearance,
+  ).label
+
+  // Loads the saved look once, when Nastavení opens
+  useEffect(() => {
+    const loadAppearance = async () => {
+      setAppearance(await getAppearance())
+    }
+    loadAppearance()
+  }, [])
+
+  // Switches the app to the new look at once, saves it and closes the window
+  const changeAppearance = async (newAppearance) => {
+    setAppearance(newAppearance)
+    Appearance.setColorScheme(newAppearance)
+    await saveAppearance(newAppearance)
+    appearanceSheetRef.current?.dismiss()
+  }
+
   return (
     <ThemedView style={styles.screen}>
       <View style={styles.list}>
@@ -64,7 +97,12 @@ const SettingsScreen = () => {
           subtitle="Napište nám e-mail"
           onPress={sendFeedback}
         />
-        <SettingsRow Icon={Moon} title="Vzhled" subtitle="Světlý" />
+        <SettingsRow
+          Icon={Moon}
+          title="Vzhled"
+          subtitle={appearanceLabel}
+          onPress={() => appearanceSheetRef.current?.present()}
+        />
         <SettingsRow
           Icon={Trash2}
           title="Smazat data"
@@ -80,6 +118,11 @@ const SettingsScreen = () => {
       </View>
 
       <DeleteDataSheet ref={deleteSheetRef} onDelete={deleteData} />
+      <AppearanceSheet
+        ref={appearanceSheetRef}
+        value={appearance}
+        onChange={changeAppearance}
+      />
     </ThemedView>
   )
 }

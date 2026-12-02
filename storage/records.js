@@ -131,3 +131,17 @@ export const deleteNoteById = async (id) => {
 export const clearNotes = async () => {
   await AsyncStorage.removeItem(NOTES_KEY)
 }
+// The name of the "drawer" where the chosen look is saved
+const APPEARANCE_KEY = 'appearance'
+
+// The look the parent chose in Nastavení: 'light', 'dark' or 'auto' (like the phone).
+// Nothing chosen yet means 'auto'.
+export const getAppearance = async () => {
+  const appearance = await AsyncStorage.getItem(APPEARANCE_KEY)
+  return appearance ?? 'auto'
+}
+
+// Saves the chosen look
+export const saveAppearance = async (appearance) => {
+  await AsyncStorage.setItem(APPEARANCE_KEY, appearance)
+}

@@ -244,6 +244,18 @@ the back arrow on detail screens, and the headerless exercise player.
   same sheet switches to a done state (a 64 px `mutedSurface` circle with a `Check` in
   `secondary`, „Data jsou smazaná", a primary „Hotovo") instead of a system `Alert`,
   which looks foreign in the app; `Alert` stays only for errors.
+  Exception: „Vzhled" in Nastavení (`components/settings/AppearanceSheet.jsx`, chosen
+  on a mockup 2026-12-02, variant B „náhledy obrazovek") has no buttons: a tap on a
+  tile changes the look at once. Under the title the hint „Jak má aplikace vypadat?"
+  (`bodySm`), 24 px gap, then three tiles in a row
+  (12 px gap), each a **mini preview of the app** (112 px tall, 16 px radius, a title
+  line, a card and two pills drawn from `colors.light` / `colors.dark` in
+  `constants/theme.js`, so they follow the palette), then the label („Světlý",
+  „Tmavý", „Podle systému", `bodySm` semi-bold, centred, may wrap) and the 24 px radio.
+  „Podle systému" is split in half: light on the left, dark on the right. The preview
+  always has a 2 px border, `fieldBorder`, `primary` when chosen, so nothing shifts.
+  The previews are decoration for the screen reader; each tile reads as a radio with
+  its label. As few words as possible: the pictures explain it (the user's wish).
   Built with `BottomSheet` from `@expo/ui/community/bottom-sheet`: a native sheet with
   the system grab handle, a dimmed background, pull-down, tap-outside and back-button
   dismiss; the sheet is as tall as its content and keeps the bottom safe-area inset.
