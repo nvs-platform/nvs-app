@@ -25,9 +25,10 @@ const ThemedButton = ({
     backgroundColor = palette.tertiary
     textColor = palette.text
   }
+  // Soft on purpose: a full red fill was the loudest thing in Nastavení (2026-12-03)
   if (variant === 'danger') {
-    backgroundColor = palette.error
-    textColor = palette.onPrimary
+    backgroundColor = palette.errorSurface
+    textColor = palette.error
   }
   if (variant === 'outline') {
     backgroundColor = 'transparent'
@@ -45,6 +46,10 @@ const ThemedButton = ({
         variant === 'secondary' && {
           borderWidth: 1,
           borderColor: palette.hairline,
+        },
+        variant === 'danger' && {
+          borderWidth: 1.5,
+          borderColor: palette.errorBorder,
         },
         variant === 'outline' && {
           borderWidth: 1.5,

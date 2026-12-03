@@ -27,6 +27,10 @@ export const colors = {
     onPrimary: '#FFFFFF',
     onPrimarySoft: 'rgba(255,255,255,0.22)',
     error: '#BA1A1A',
+    // The soft danger button („Smazat"): a pale red fill and border, the text in error
+    errorSurface: '#FCEBEA',
+    // Dark enough to see the pill on white (about 3.3 : 1)
+    errorBorder: '#C9706A',
     hairline: 'rgba(120,138,109,0.15)',
     // Light grey border of the note field, softer than a dark outline
     fieldBorder: '#D3D7DB',
@@ -73,6 +77,8 @@ export const colors = {
     onPrimary: '#0F2B33',
     onPrimarySoft: 'rgba(15,43,51,0.22)',
     error: '#FFB4AB',
+    errorSurface: 'rgba(255,180,171,0.12)',
+    errorBorder: 'rgba(255,180,171,0.5)',
     hairline: 'rgba(155,173,143,0.2)',
     fieldBorder: 'rgba(237,234,227,0.25)',
     shadow: 'rgba(0,0,0,0.5)',

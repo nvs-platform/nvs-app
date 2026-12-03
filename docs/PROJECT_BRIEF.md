@@ -524,9 +524,9 @@ in detail: [SETTINGS_PLAN.md](SETTINGS_PLAN.md).
 - **Phase 1, in this order:**
   - **Zpětná vazba** — opens the phone's e-mail app (`mailto:`, no backend) with the
     subject and the app version filled in.
-  - **Vzhled** — „Světlý", „Tmavý", „Podle systému" in a bottom sheet.
-  - **Smazat data** — deletes the exercise records and notes after a confirmation in a
-    bottom sheet. Replaces the development skull button before release.
+  - **Vzhled** — „Světlý", „Tmavý", „Podle systému" on its own screen.
+  - **Smazat data** — deletes the exercise records and notes after a confirmation on its
+    own screen. Replaces the development skull button before release.
   - **O aplikaci** — a screen with the logo, the version, a few short sentences (what the
     app is, the data stay in the phone) and a link to the project website. No terms of
     use and no privacy policy for now; Google Play will need a privacy-policy link before

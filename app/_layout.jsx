@@ -33,7 +33,7 @@ const RootLayout = () => {
     NunitoSans_400Regular_Italic,
   })
 
-    // Switches the app to the look chosen in Nastavení, once when it starts
+  // Switches the app to the look chosen in Nastavení, once when it starts
   useEffect(() => {
     const loadAppearance = async () => {
       Appearance.setColorScheme(await getAppearance())
@@ -83,6 +83,9 @@ const RootLayout = () => {
                 <Pressable
                   onPress={() => router.push('/settings')}
                   accessibilityLabel="Nastavení"
+                  accessibilityRole="button"
+                  // The icon is 24 px; this makes the touch area 48 px
+                  hitSlop={12}
                   style={({ pressed }) => [pressed && styles.pressed]}
                 >
                   <Ellipsis size={24} color={palette.text} strokeWidth={2} />
@@ -107,7 +110,24 @@ const RootLayout = () => {
         <Stack.Screen name="guide/nvs" options={{ title: 'Průvodce' }} />
         <Stack.Screen name="guide/therapies" options={{ title: 'Průvodce' }} />
         <Stack.Screen name="settings/index" options={{ title: 'Nastavení' }} />
-        <Stack.Screen name="settings/about" options={{ title: 'O aplikaci' }} />
+        {/* The Nastavení rows open their screens from the right, as settings
+            usually do (only here; the rest of the app keeps the system default) */}
+        <Stack.Screen
+          name="settings/feedback"
+          options={{ title: 'Zpětná vazba', animation: 'slide_from_right' }}
+        />
+        <Stack.Screen
+          name="settings/appearance"
+          options={{ title: 'Vzhled', animation: 'slide_from_right' }}
+        />
+        <Stack.Screen
+          name="settings/delete"
+          options={{ title: 'Smazat data', animation: 'slide_from_right' }}
+        />
+        <Stack.Screen
+          name="settings/about"
+          options={{ title: 'O aplikaci', animation: 'slide_from_right' }}
+        />
         <Stack.Screen name="journey" options={{ title: 'Vaše cesta' }} />
       </Stack>
     </>

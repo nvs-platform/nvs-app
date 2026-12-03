@@ -1,18 +1,25 @@
-import { Alert, Linking, ScrollView, StyleSheet, View } from 'react-native'
+import {
+  Alert,
+  Linking,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Constants from 'expo-constants'
 import { ExternalLink } from 'lucide-react-native'
-import { useColors, spacing, typography } from '../../constants/theme'
+import { useColors, fonts, spacing, typography } from '../../constants/theme'
 
 //themed components
 import ThemedView from '../../components/ui/ThemedView'
 import ThemedText from '../../components/ui/ThemedText'
 import ThemedLogo from '../../components/ui/ThemedLogo'
 
-import SettingsRow from '../../components/settings/SettingsRow'
-
 const WEB_URL = 'https://nvs-platform.github.io/nvs-web/'
 
+// „O aplikaci" (variant O2, 2026-12-03): the logo and the name, then rows like in
+// Nastavení (Web projektu, Verze), and the disclaimer as a quiet footer.
 const AboutScreen = () => {
   const palette = useColors()
   const insets = useSafeAreaInsets()
@@ -30,34 +37,57 @@ const AboutScreen = () => {
     }
   }
 
+  const rowLine = { borderBottomColor: palette.hairline }
+
   return (
     <ThemedView style={styles.screen}>
+      {/* flexGrow, so the footer sits at the bottom but still scrolls with a big font */}
       <ScrollView
-        contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xl }}
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: insets.bottom + spacing.lg },
+        ]}
       >
         <View style={styles.header}>
           <ThemedLogo style={styles.logo} />
           <ThemedText title={true} style={styles.name}>
             Hravé reflexy na doma
           </ThemedText>
-          <ThemedText style={styles.version}>verze {version}</ThemedText>
         </View>
 
-        <View style={styles.texts}>
-          <ThemedText style={styles.text}>
-            Aplikace nenahrazuje odbornou terapii.
-          </ThemedText>
-        </View>
-
-        {/* A line above too, so the only row on the page doesn't float */}
-        <View style={[styles.link, { borderTopColor: palette.hairline }]}>
-          <SettingsRow
-            Icon={ExternalLink}
-            title="Web projektu"
-            subtitle="nvs-platform.github.io"
+        <View style={[styles.list, { borderTopColor: palette.hairline }]}>
+          <Pressable
             onPress={openWeb}
-          />
+            accessibilityRole="link"
+            accessibilityLabel="Web projektu, otevře se v prohlížeči"
+            style={({ pressed }) => [
+              styles.row,
+              rowLine,
+              pressed && styles.pressed,
+            ]}
+          >
+            <ThemedText title={true} style={styles.rowTitle}>
+              Web projektu
+            </ThemedText>
+            <ExternalLink size={20} color={palette.secondary} strokeWidth={2} />
+          </Pressable>
+
+          {/* One item for the screen reader: „Verze 1.0.0" */}
+          <View
+            accessible
+            accessibilityLabel={`Verze ${version}`}
+            style={[styles.row, rowLine]}
+          >
+            <ThemedText title={true} style={styles.rowTitle}>
+              Verze
+            </ThemedText>
+            <ThemedText>{version}</ThemedText>
+          </View>
         </View>
+
+        <ThemedText style={styles.footer}>
+          Aplikace nenahrazuje odbornou terapii.
+        </ThemedText>
       </ScrollView>
     </ThemedView>
   )
@@ -69,37 +99,49 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
   },
+  content: {
+    flexGrow: 1,
+  },
   header: {
     alignItems: 'center',
     paddingHorizontal: spacing.screen,
-    paddingTop: spacing.xl,
+    paddingTop: spacing.lg,
     paddingBottom: spacing.lg,
   },
   logo: {
-    width: 160,
-    height: 160,
+    width: 112,
+    height: 112,
     resizeMode: 'contain',
   },
   name: {
     ...typography.headlineMd,
     textAlign: 'center',
-    marginTop: spacing.md,
+    marginTop: spacing.sm,
   },
-  version: {
-    ...typography.bodySm,
-    marginTop: spacing['2xs'],
-  },
-  texts: {
-    gap: spacing.sm,
-    paddingHorizontal: spacing.screen,
-    paddingBottom: spacing.lg,
-  },
-  text: {
-    ...typography.bodyLg,
-    textAlign: 'center',
-  },
-  link: {
-    marginTop: spacing.md,
+  // Rows like in Nastavení: full width, hairlines above and between
+  list: {
     borderTopWidth: 1,
+  },
+  row: {
+    minHeight: 56,
+    paddingHorizontal: spacing.screen,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    borderBottomWidth: 1,
+  },
+  rowTitle: {
+    flex: 1,
+    fontFamily: fonts.semiBold,
+  },
+  footer: {
+    ...typography.bodySm,
+    textAlign: 'center',
+    marginTop: 'auto',
+    paddingTop: spacing.xl,
+    paddingHorizontal: spacing.screen,
+  },
+  pressed: {
+    opacity: 0.7,
   },
 })

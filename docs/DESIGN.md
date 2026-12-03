@@ -194,8 +194,10 @@ the back arrow on detail screens, and the headerless exercise player.
   shadow.
 - **Encouragement button:** apricot fill with dark text. Use it only for completion
   moments.
-- **Danger button** (`variant="danger"`, added 2026-12-02): `error` fill with
-  `onPrimary` text, no shadow. Only for an action that can't be undone („Smazat" data).
+- **Danger button** (`variant="danger"`, added 2026-12-02, softened 2026-12-03): a
+  pale red `errorSurface` fill, a 1.5 px `errorBorder` border and `error` text, no
+  shadow. Only for an action that can't be undone („Smazat" data). Not a full red
+  fill: that was the loudest thing in Nastavení and didn't fit the calm look.
 - **Outline button** (`variant="outline"`): transparent fill, `text` color, a 1.5 px
   `fieldBorder` border (grey, chosen over the sage `secondary` on 2026-12-02). The safe
   second choice next to a danger button („Zrušit").
@@ -238,29 +240,13 @@ the back arrow on detail screens, and the headerless exercise player.
   with a plain „Zrušit" text button under it (at least 48 px tall). Agreed 2026-11-09.
   Exception: the notes panel saves itself and has a close cross instead (see
   „Notes panel").
-  Exception: „Smazat data" in Nastavení (`components/settings/DeleteDataSheet.jsx`,
-  2026-12-02) can't be undone, so its buttons are a red danger „Smazat" and an outline
-  „Zrušit", and its warning text is `bodyMd`, not the small hint. After deleting, the
-  same sheet switches to a done state (a 64 px `mutedSurface` circle with a `Check` in
-  `secondary`, „Data jsou smazaná", a primary „Hotovo") instead of a system `Alert`,
-  which looks foreign in the app; `Alert` stays only for errors.
-  Exception: „Vzhled" in Nastavení (`components/settings/AppearanceSheet.jsx`, chosen
-  on a mockup 2026-12-02, variant B „náhledy obrazovek") has no buttons: a tap on a
-  tile changes the look at once. Under the title the hint „Jak má aplikace vypadat?"
-  (`bodySm`), 24 px gap, then three tiles in a row
-  (12 px gap), each a **mini preview of the app** (112 px tall, 16 px radius, a title
-  line, a card and two pills drawn from `colors.light` / `colors.dark` in
-  `constants/theme.js`, so they follow the palette), then the label („Světlý",
-  „Tmavý", „Podle systému", `bodySm` semi-bold, centred, may wrap) and the 24 px radio.
-  „Podle systému" is split in half: light on the left, dark on the right. The preview
-  always has a 2 px border, `fieldBorder`, `primary` when chosen, so nothing shifts.
-  The previews are decoration for the screen reader; each tile reads as a radio with
-  its label. As few words as possible: the pictures explain it (the user's wish).
   Built with `BottomSheet` from `@expo/ui/community/bottom-sheet`: a native sheet with
   the system grab handle, a dimmed background, pull-down, tap-outside and back-button
   dismiss; the sheet is as tall as its content and keeps the bottom safe-area inset.
   (Expo Router's `presentation: 'formSheet'` opened on Android in Expo Go but was never
   drawn, so it isn't used.)
+  Not sheets: the Nastavení rows (Zpětná vazba, Vzhled, Smazat data, O aplikaci) open their
+  own screens that slide in from the right (changed 2026-12-03, see „Settings screens").
 - **Record window** („Zaznamenat cvičení", `components/home/RecordSheet.jsx`, built
   2026-11-09): a sheet with the title „Zaznamenat cvičení" and the hint „Vyberte den, kdy
   jste cvičili mimo aplikaci.", then the **same month calendar as „Kalendář"**
@@ -450,6 +436,48 @@ the back arrow on detail screens, and the headerless exercise player.
   - Player: `ChevronLeft`, `RotateCcw`, `Play` / `Pause` and `SkipForward`; play, pause
     and skip are filled (`fill` = the icon color) so they read as media buttons.
   - Good fits for later: `Leaf`, `Lightbulb` (parent tips), `Sprout` (progress).
+
+## Settings screens
+
+Agreed 2026-12-03: every Nastavení row has a chevron and opens **its own screen that
+slides in from the right** (`animation: 'slide_from_right'` on these screens only, in
+`app/_layout.jsx`; the rest of the app keeps the system default). Before that, Vzhled
+and Smazat data were bottom sheets and Zpětná vazba opened the e-mail app straight
+away. Each screen has the back arrow and its title in the header; content starts 24 px
+under the header, 20 px from the sides. Variants were picked from mockups of four
+options each (V1, Z1, S3, O2).
+
+- **Zpětná vazba** (`app/settings/feedback.jsx`, Z1): „Máte nápad nebo něco
+  nefunguje?" (`headlineMd`), „Napište nám, každou zprávu čteme." (`bodyMd`), 24 px,
+  the full-width primary „Napsat e-mail" with `Mail` (opens `mailto:` with the subject
+  and the app version; an `Alert` with the address if no e-mail app opens), then a
+  48 px row with the address and a `Copy` icon in `primary`: a tap copies it
+  (`expo-clipboard`) and the row says „Zkopírováno" with a `Check` for 2 s.
+- **Vzhled** (`app/settings/appearance.jsx` + `components/settings/AppearancePicker.jsx`,
+  V1 without the switch): the hint „Jak má aplikace vypadat?" (`bodyMd`), 24 px, then
+  one `greySurface` group (20 px radius, 16 px inside) with three 56 px rows split by
+  hairlines: a 22 px Lucide icon (`Sun`, `Moon`, `Smartphone`), the label („Světlý",
+  „Tmavý", „Podle systému", semi-bold) and the 24 px radio on the right. A tap changes
+  the look at once and saves it; the screen stays open so the parent sees the result.
+  (The preview tiles of 2026-12-02 were replaced: the rows read more like settings.)
+- **Smazat data** (`app/settings/delete.jsx`, S3): „Smazat všechna data?"
+  (`headlineMd`), „Záznamy cvičení a poznámky se trvale smažou." (`bodyMd`), 24 px,
+  then a **safety switch**: a 56 px `greySurface` row (20 px radius) „Rozumím, že to
+  nejde vrátit" with a system `Switch` (`fieldBorder` / `primary` track); the whole row
+  toggles it. At the bottom of the screen (above the safe area), a soft danger
+  „Smazat" and an outline „Zrušit" **side by side** (half width each, 12 px gap),
+  „Smazat" on the left and „Zrušit" on the right, under the thumb, so nobody deletes by
+  mistake. „Smazat" is off until the switch is on, and while deleting. „Zrušit" goes
+  back. After deleting, the screen switches to a done state in the middle of the screen
+  (a 64 px `mutedSurface` circle with a `Check` in `secondary`, „Data jsou smazaná",
+  a primary „Hotovo" that goes back; the screen reader announces it) instead of a
+  system `Alert`; `Alert` stays only for errors.
+- **O aplikaci** (`app/settings/about.jsx`, O2): the logo (`ThemedLogo`, 112 px) and
+  „Hravé reflexy na doma" (`headlineMd`) centred, then full-width rows like in
+  Nastavení (56 px, hairline above and between): „Web projektu" with `ExternalLink` in
+  `secondary` (opens the browser) and „Verze" with the number on the right (not
+  tappable). „Aplikace nenahrazuje odbornou terapii." is a quiet `bodySm` footer at
+  the bottom of the screen.
 
 ## Guide (Průvodce)
 
