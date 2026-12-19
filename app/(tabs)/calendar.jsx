@@ -21,6 +21,7 @@ import ThemedText from '../../components/ui/ThemedText'
 import ThemedCard from '../../components/ui/ThemedCard'
 import ThemedButton from '../../components/ui/ThemedButton'
 import NotesSheet from '../../components/notes/NotesSheet'
+import { useProfile } from '../../hooks/useProfile'
 
 //storage
 import {
@@ -35,6 +36,8 @@ import { Plus, NotebookPen, Check, Sunrise } from 'lucide-react-native'
 const CalendarScreen = () => {
   const palette = useColors()
   const insets = useSafeAreaInsets()
+  // The chosen profile (switched with the avatar in the header)
+  const { profile } = useProfile()
   // Remote control for the notes panel: present() opens it, dismiss() closes it
   const notesSheetRef = useRef(null)
   const openNotesSheet = () => notesSheetRef.current?.present()
@@ -45,23 +48,24 @@ const CalendarScreen = () => {
   const [notes, setNotes] = useState([])
 
   const loadRecords = async () => {
-    const dates = await getExercisedDates()
+    const dates = await getExercisedDates(profile.id)
     setExercisedDates(dates)
-    const savedNotes = await getNotes()
+    const savedNotes = await getNotes(profile.id)
     setNotes(savedNotes)
   }
 
   // Which month the calendar shows: the arrows change it, opening the tab sets it back to today
   const [shownMonth, setShownMonth] = useState('')
 
-  // The tab stays mounted, so every time it opens: today selected and shown
+  // The tab stays mounted, so every time it opens (or the parent switches the
+  // profile while it is open): today selected and shown
   useFocusEffect(
     useCallback(() => {
       loadRecords()
       const today = format(new Date(), 'yyyy-MM-dd')
       setSelectedDate(today)
       setShownMonth(today)
-    }, []),
+    }, [profile.id]),
   )
 
   const selectedLabel =
@@ -86,6 +90,7 @@ const CalendarScreen = () => {
   const dayNotes = notes.filter((note) => note.date === selectedDate)
   const saveNotes = async (newNotes) => {
     await addNotes(
+      profile.id,
       selectedDate,
       newNotes.map((note) => ({
         label: note.label === 'Obecně' ? null : note.label,
@@ -96,12 +101,12 @@ const CalendarScreen = () => {
   }
 
   const deleteNote = async (id) => {
-    await deleteNoteById(id)
+    await deleteNoteById(profile.id, id)
     loadRecords()
   }
 
   const updateNoteText = async (id, text, label) => {
-    await updateNote(id, text, label)
+    await updateNote(profile.id, id, text, label)
     loadRecords()
   }
 
@@ -230,6 +235,7 @@ const CalendarScreen = () => {
         ref={notesSheetRef}
         dateLabel={selectedLabel}
         notes={dayNotes}
+        exercises={profile.exercises}
         onAdd={saveNotes}
         onDelete={deleteNote}
         onUpdate={updateNoteText}

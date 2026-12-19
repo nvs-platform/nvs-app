@@ -35,10 +35,12 @@ import {
   deleteNoteById,
   addNotes,
 } from '../../storage/records'
-import { seriesExercises } from '../../data/seriesExercises'
+import { useProfile } from '../../hooks/useProfile'
 import useBlurOnKeyboardHide from '../../hooks/useBlurOnKeyboardHide'
 
 const NotesScreen = () => {
+  // The chosen profile (switched with the avatar in the header)
+  const { profile } = useProfile()
   const [collapsedLabels, setCollapsedLabels] = useState([])
   const [notes, setNotes] = useState([])
   const palette = useColors()
@@ -49,18 +51,19 @@ const NotesScreen = () => {
   // first in both. Only here the order changes: when the tab is opened and after
   // adding a note, never right after ticking or editing
   const loadNotes = async () => {
-    const savedNotes = await getNotes()
+    const savedNotes = await getNotes(profile.id)
     savedNotes.sort((a, b) => b.date.localeCompare(a.date))
     const openNotes = savedNotes.filter((note) => !note.discussed)
     const doneNotes = savedNotes.filter((note) => note.discussed)
     setNotes([...openNotes, ...doneNotes])
   }
 
-  // Tab screens stay mounted, so load again every time the tab is opened
+  // Tab screens stay mounted, so load again every time the tab is opened,
+  // and also when the parent switches the profile while it is open
   useFocusEffect(
     useCallback(() => {
       loadNotes()
-    }, []),
+    }, [profile.id]),
   )
 
   // Ticks a note off as discussed („probráno"), or unticks it again. Only that one
@@ -71,7 +74,7 @@ const NotesScreen = () => {
         note.id === id ? { ...note, discussed: !note.discussed } : note,
       ),
     )
-    await toggleNoteDiscussed(id)
+    await toggleNoteDiscussed(profile.id, id)
   }
 
   // Editing in place, like in the notes panel: the id of the note being edited
@@ -91,7 +94,7 @@ const NotesScreen = () => {
           item.id === note.id ? { ...item, text: newText } : item,
         ),
       )
-      await updateNote(note.id, newText, note.label)
+      await updateNote(profile.id, note.id, newText, note.label)
     }
   }
 
@@ -99,7 +102,7 @@ const NotesScreen = () => {
   // so the others stay where they are
   const deleteNote = async (id) => {
     setNotes(notes.filter((note) => note.id !== id))
-    await deleteNoteById(id)
+    await deleteNoteById(profile.id, id)
   }
 
   // Writing in a card: the label of the card whose field is open (null = none)
@@ -197,7 +200,7 @@ const NotesScreen = () => {
 
   // Saves one new note in a card („Obecně" is saved as no label)
   const saveNewNote = async (label, text) => {
-    await addNotes(today, [
+    await addNotes(profile.id, today, [
       { label: label === 'Obecně' ? null : label, text: text },
     ])
     loadNotes()
@@ -244,7 +247,7 @@ const NotesScreen = () => {
     setNewText('')
   }
 
-  const labels = ['Obecně', ...seriesExercises]
+  const labels = ['Obecně', ...profile.exercises]
   const sections = labels.map((label) => ({
     title: label,
     data: notes.filter((note) => (note.label || 'Obecně') === label),

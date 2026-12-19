@@ -39,3 +39,7 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Miuška's exercise videos show her face and the repo is public: keep them only on this
+# disk. The empty folder stays in git (.gitkeep), so data/profiles.js still finds it
+assets/videos/vestibular/*.mp4

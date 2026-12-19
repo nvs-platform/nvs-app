@@ -3,9 +3,10 @@ import { useNavigation } from 'expo-router'
 import { Skull } from 'lucide-react-native'
 import { useColors, typography, radius } from '../constants/theme'
 import { clearExerciseRecords, clearNotes } from '../storage/records'
+import { useProfile } from '../hooks/useProfile'
 
 // Development only: small round button in the tabs header, next to the settings.
-// It brings back the starting state: deletes the saved exercise records (the test
+// It brings back the starting state of the chosen profile: deletes its saved exercise records (the test
 // ones stay, they are never saved) and the notes (the next read starts again with the
 // test notes from data/testData.js), then opens Home again.
 // On purpose an exception to "components don't touch storage": everything is in this
@@ -13,6 +14,7 @@ import { clearExerciseRecords, clearNotes } from '../storage/records'
 const DevButton = () => {
   const palette = useColors()
   const styles = getStyles(palette)
+  const { profile } = useProfile()
   // The header belongs to the tabs screen, so this is the navigation of the tabs
   const navigation = useNavigation()
 
@@ -24,8 +26,8 @@ const DevButton = () => {
   }
 
   const resetRecords = async () => {
-    await clearExerciseRecords()
-    await clearNotes()
+    await clearExerciseRecords(profile.id)
+    await clearNotes(profile.id)
     reopenTabs()
   }
 

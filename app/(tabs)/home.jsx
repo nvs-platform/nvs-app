@@ -24,11 +24,14 @@ import {
 } from '../../storage/records'
 
 import RecordSheet from '../../components/home/RecordSheet'
+import { useProfile } from '../../hooks/useProfile'
 
 const HomeScreen = () => {
   const palette = useColors()
   const styles = getStyles(palette)
   const insets = useSafeAreaInsets()
+  // The chosen profile (switched with the avatar in the header)
+  const { profile } = useProfile()
   const [records, setRecords] = useState([])
   // Points to the record window, so the icons can open it
   const sheetRef = useRef(null)
@@ -36,21 +39,22 @@ const HomeScreen = () => {
 
   // Saves the day picked in the record window, then shows it on Home at once
   const saveRecord = async (date) => {
-    await addExerciseRecord(date)
+    await addExerciseRecord(profile.id, date)
     // The window lies over Home, so Home never loses focus and must reload itself
     await loadRecords()
     sheetRef.current?.dismiss()
   }
 
   const loadRecords = async () => {
-    setRecords(await getCurrentSeriesRecords())
+    setRecords(await getCurrentSeriesRecords(profile.id))
   }
 
-  // Home is a tab and stays mounted, so it loads again every time it gets focus
+  // Home is a tab and stays mounted, so it loads again every time it gets focus,
+  // and also when the parent switches the profile while Home is open
   useFocusEffect(
     useCallback(() => {
       loadRecords()
-    }, []),
+    }, [profile.id]),
   )
 
   const today = format(new Date(), 'yyyy-MM-dd')

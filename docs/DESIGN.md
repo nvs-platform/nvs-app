@@ -102,7 +102,7 @@ Whatever palette wins, the colors must keep good contrast (body text at least WC
 ## Navigation and headers
 
 Agreed with the user. Built: the tab bar, the shared tab header (avatar and three dots),
-the back arrow on detail screens, and the headerless exercise player.
+profile switching on the avatar, the back arrow on detail screens, and the headerless exercise player.
 
 - **Bottom tab bar** as the main navigation (Domů · Kalendář · Poznámky · Průvodce).
   The exercise library is not a tab; it opens from „Průvodce". The „Profil" tab was
@@ -161,12 +161,14 @@ the back arrow on detail screens, and the headerless exercise player.
     (about 40 % of the screen, for the keyboard).
   - It still hides while the keyboard is open (`tabBarHideOnKeyboard`).
 - **Top-level screens** (the tabs) have no back arrow. The header has the **avatar on the
-  left** and a three-dots icon on the right that opens Nastavení. The avatar is the cat from the animal avatar set
-  (`assets/img/avatar-cat.svg`, 36 px, shown with `expo-image`): an amber circle with a thin
-  amber ring, so it doesn't fade into the white header (agreed 2026-11-07). The avatar is for **switching
-  between child profiles** (one parent, several children), not a way to Nastavení. Today it is only a placeholder
-  with no action. A large title or a short greeting fits here.
-  - **Profile switching (agreed 2026-11-30 on an interactive mockup, not built yet):**
+  left** and a three-dots icon on the right that opens Nastavení. The avatar is the chosen
+  profile's animal from the avatar set (36 px, shown with `expo-image`), e.g. the cat
+  (`assets/img/avatar-cat.svg`): an amber circle with a thin amber ring, so it doesn't
+  fade into the white header (agreed 2026-11-07). The avatar is for **switching between
+  child profiles** (one parent, several children), not a way to Nastavení. Next to it the
+  chosen profile's nickname is the header title.
+  - **Profile switching (agreed 2026-11-30 on an interactive mockup, built 2026-12-19 in
+    `components/profile/ProfileSwitcher.jsx`):**
     a tap on the avatar slides a **card out from under the avatar** (`card` fill, about
     200 px wide, radius 20, soft shadow). It grows from the avatar (scale about 0.9 → 1
     and a few pixels down, about 250 ms, a small springy settle at the end) and the rows
@@ -175,6 +177,13 @@ the back arrow on detail screens, and the headerless exercise player.
     at least 48 px tall. The rest of the screen dims slightly; a tap outside the card
     closes it. Picking a profile closes the card and the header and the tabs switch to
     that profile. With reduce motion on, the card just appears, without sliding.
+    - Built as a transparent `Modal`; the card is placed under the avatar with
+      `measureInWindow`. The dim layer is the `scrim` color (light: `text` 18 %, dark:
+      black 45 %). The card has a `hairline` border, so it stands out in dark mode,
+      where the shadow can't be seen. Its radius 20 is written by hand (no token).
+    - A tap on the avatar first hides the keyboard, so a note being written is saved to
+      the profile it was written for.
+    - Not checked on a phone yet: on Android the card should sit right under the avatar.
   - **Avatars:** the cat (Miuška) and the owl (Tester, `assets/img/avatar-owl.svg`):
     the same style, a soft circle with a thin ring and a simple figure; the owl in sage
     green (`#E8EDE3` / `#788A6D`) so the two are told apart at a glance.
@@ -232,6 +241,23 @@ the back arrow on detail screens, and the headerless exercise player.
   border, 16 px icon); the whole row is tappable and opens the record window. The icon is
   the same as in the „Dnes" card, but the circle takes the colors of the row it sits in,
   because it is a secondary button there (decided 2026-11-09).
+- **Journey screen („Vaše cesta", agreed 2026-12-19, not built yet):** the white
+  `background` like every screen (tinted backgrounds were tried and dropped). „Série 1"
+  and the line „12. cvičení z 30", then one winding path from top to bottom: circles
+  joined by a dotted `beige` line. The sizes come from the mockup, to be checked on a
+  phone.
+  - **Circles:** done = 32 px, `secondarySoft` with a `Check` in `text` (the full
+    `secondary` looked too heavy in a whole row of circles); today = 40 px, `primary` with
+    the number in `onPrimary`, a pale ring around it and „dnes" in `primary` beside it;
+    upcoming = 32 px, `pinkSurface` with the number in `text`, never shown as disabled.
+    Today is blue here, while Home has it green, so it stands out among the green
+    circles.
+  - **Plant:** drawn in SVG beside the path, on the side with more space, with a small
+    label under it („1. týden", …, „konec série"). Stages: a whole brown seed lying on a
+    little mound of soil, with no leaves yet; a sprout with two leaves; a small plant with
+    more leaves; a rounded shrub with a few apricot flowers; and at the end a bigger tree
+    with a trunk, one soft crown and apricot flowers. Leaves in sage tones, flowers in
+    apricot. A stage that is still to come has the same shape in pale colors.
 - **Sheets (one look for every short task):** a short task after which the parent goes
   back to where they were (recording a day, later the notes panel) opens as a window that
   slides up from the bottom, never as a jump to another tab. Every sheet looks the same: a
@@ -460,8 +486,10 @@ options each (V1, Z1, S3, O2).
   „Tmavý", „Podle systému", semi-bold) and the 24 px radio on the right. A tap changes
   the look at once and saves it; the screen stays open so the parent sees the result.
   (The preview tiles of 2026-12-02 were replaced: the rows read more like settings.)
-- **Smazat data** (`app/settings/delete.jsx`, S3): „Smazat všechna data?"
-  (`headlineMd`), „Záznamy cvičení a poznámky se trvale smažou." (`bodyMd`), 24 px,
+- **Smazat data** (`app/settings/delete.jsx`, S3): „Smazat data profilu
+  Tester?" (`headlineMd`, with the chosen profile's nickname; only that profile's data
+  are deleted), „Záznamy cvičení a poznámky tohoto profilu se trvale smažou. Data
+  ostatních profilů zůstanou beze změny." (`bodyMd`), 24 px,
   then a **safety switch**: a 56 px `greySurface` row (20 px radius) „Rozumím, že to
   nejde vrátit" with a system `Switch` (`fieldBorder` / `primary` track); the whole row
   toggles it. At the bottom of the screen (above the safe area), a soft danger
@@ -469,7 +497,7 @@ options each (V1, Z1, S3, O2).
   „Smazat" on the left and „Zrušit" on the right, under the thumb, so nobody deletes by
   mistake. „Smazat" is off until the switch is on, and while deleting. „Zrušit" goes
   back. After deleting, the screen switches to a done state in the middle of the screen
-  (a 64 px `mutedSurface` circle with a `Check` in `secondary`, „Data jsou smazaná",
+  (a 64 px `mutedSurface` circle with a `Check` in `secondary`, „Data profilu Tester jsou smazaná",
   a primary „Hotovo" that goes back; the screen reader announces it) instead of a
   system `Alert`; `Alert` stays only for errors.
 - **O aplikaci** (`app/settings/about.jsx`, O2): the logo (`ThemedLogo`, 112 px) and

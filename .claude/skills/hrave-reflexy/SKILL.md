@@ -153,8 +153,8 @@ paddingBottom: 24` and no `flex: 1` (otherwise nothing scrolls). Otherwise butto
     returns values and actions and draws nothing), not into a smart component. The user
     chose this on 2026-11-02 for the player. A hook never calls `router` or
     `storage/records.js` itself: the screen passes in what should happen, as a callback
-    (`useExercisePlayer(workoutVideos, () => router.replace('/done'))`, with the video
-    list imported from `data/workoutVideos.js`). The screen calls the
+    (`useExercisePlayer(profile.videos, () => router.replace('/done'))`, with the video
+    list of the chosen profile from `useProfile()`). The screen calls the
     hook and passes its values to dumb components as props: data flows down, taps come
     back up through `on…` props.
   - The player is the example: `app/workout.jsx` (video, back arrow, which videos, where

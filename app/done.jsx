@@ -16,11 +16,14 @@ import { celebrations } from '../components/celebration/celebrations'
 
 //storage
 import { addExerciseRecord } from '../storage/records'
+import { useProfile } from '../hooks/useProfile'
 
 const DoneScreen = () => {
   const palette = useColors()
   // The screen has no header, so keep the button above the system navigation bar
   const insets = useSafeAreaInsets()
+  // The day is saved to the chosen profile
+  const { profile } = useProfile()
 
   // One random celebration, picked once when the screen opens
   const [celebration] = useState(
@@ -33,7 +36,7 @@ const DoneScreen = () => {
   const [buttonReady, setButtonReady] = useState(false)
 
   useEffect(() => {
-    addExerciseRecord(format(new Date(), 'yyyy-MM-dd'))
+    addExerciseRecord(profile.id, format(new Date(), 'yyyy-MM-dd'))
 
     Animated.timing(buttonIn, {
       toValue: 1,

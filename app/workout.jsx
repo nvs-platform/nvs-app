@@ -12,9 +12,11 @@ import ThemedView from '../components/ui/ThemedView'
 import PlayerControls from '../components/workout/PlayerControls'
 import useExercisePlayer from '../hooks/useExercisePlayer'
 
-import { workoutVideos } from '../data/workoutVideos'
+import { useProfile } from '../hooks/useProfile'
 
 const WorkoutScreen = () => {
+  // Plays the videos of the chosen profile's program
+  const { profile } = useProfile()
   const colors = useColors()
   const styles = getStyles(colors)
   const insets = useSafeAreaInsets()
@@ -33,7 +35,7 @@ const WorkoutScreen = () => {
     restart,
     togglePlay,
     goNext,
-  } = useExercisePlayer(workoutVideos, () => router.replace('/done'))
+  } = useExercisePlayer(profile.videos, () => router.replace('/done'))
 
   return (
     <ThemedView style={styles.container}>
@@ -80,7 +82,7 @@ const WorkoutScreen = () => {
       {controlsVisible && (
         <PlayerControls
           blurTarget={blurTarget}
-          videoCount={workoutVideos.length}
+          videoCount={profile.videos.length}
           index={index}
           progress={progress}
           isPlaying={isPlaying}

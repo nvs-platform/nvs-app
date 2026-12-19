@@ -20,17 +20,21 @@ import {
   typography,
 } from '../../constants/theme'
 import { clearExerciseRecords, clearNotes } from '../../storage/records'
+import { useProfile } from '../../hooks/useProfile'
 
 //themed components
 import ThemedView from '../../components/ui/ThemedView'
 import ThemedText from '../../components/ui/ThemedText'
 import ThemedButton from '../../components/ui/ThemedButton'
 
-// „Smazat data": asks first, then deletes the exercise records and all notes and says
+// „Smazat data": asks first, then deletes the exercise records and all notes of the
+// chosen profile (the other profiles stay) and says
 // „Data jsou smazaná". During development the test data come back on the next read
 // (data/testData.js).
 const DeleteDataScreen = () => {
   const palette = useColors()
+  // Only the chosen profile's data are deleted
+  const { profile } = useProfile()
   // false = the question, true = „Data jsou smazaná"
   const [isDeleted, setIsDeleted] = useState(false)
   // true while deleting, so a double tap can't start it twice
@@ -42,12 +46,14 @@ const DeleteDataScreen = () => {
   const deleteData = async () => {
     setIsDeleting(true)
     try {
-      await clearExerciseRecords()
-      await clearNotes()
+      await clearExerciseRecords(profile.id)
+      await clearNotes(profile.id)
       setIsDeleted(true)
       // iOS has no live regions, so say it there; Android reads the live region
       if (Platform.OS === 'ios') {
-        AccessibilityInfo.announceForAccessibility('Data jsou smazaná')
+        AccessibilityInfo.announceForAccessibility(
+          `Data profilu ${profile.nickname} jsou smazaná`,
+        )
       }
     } catch {
       Alert.alert('Data se nepodařilo smazat', 'Zkuste to prosím znovu.')
@@ -70,7 +76,7 @@ const DeleteDataScreen = () => {
           accessibilityLiveRegion="polite"
           style={[styles.title, styles.centered]}
         >
-          Data jsou smazaná
+          Data profilu {profile.nickname} jsou smazaná
         </ThemedText>
         <ThemedButton
           title="Hotovo"
@@ -90,10 +96,11 @@ const DeleteDataScreen = () => {
           accessibilityRole="header"
           style={styles.title}
         >
-          Smazat všechna data?
+          Smazat data profilu {profile.nickname}?
         </ThemedText>
         <ThemedText style={styles.text}>
-          Záznamy cvičení a poznámky se trvale smažou.
+          Záznamy cvičení a poznámky tohoto profilu se trvale smažou. Data
+          ostatních profilů zůstanou beze změny.
         </ThemedText>
 
         {/* Safety switch (variant S3, 2026-12-03); the whole row toggles it */}

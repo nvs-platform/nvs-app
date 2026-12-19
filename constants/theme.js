@@ -37,6 +37,8 @@ export const colors = {
     // Soft shadow under floating cards, e.g. the note menu
     shadow: 'rgba(48,63,73,0.2)',
     overlay: 'rgba(255,255,255,0.7)',
+    // Slightly dims the screen behind a floating card, e.g. the profile switcher
+    scrim: 'rgba(48,63,73,0.18)',
     // The floating tab bar: white like the screen, set apart by its border and shadow
     tabBar: '#FFFFFF',
     tabBarBorder: 'rgba(120,138,109,0.15)',
@@ -83,6 +85,7 @@ export const colors = {
     fieldBorder: 'rgba(237,234,227,0.25)',
     shadow: 'rgba(0,0,0,0.5)',
     overlay: 'rgba(28,31,29,0.7)',
+    scrim: 'rgba(0,0,0,0.45)',
     // A step lighter than the screen (the card color) with a clearer border: a black
     // shadow can't be seen on a dark screen, so these set the bar apart
     tabBar: '#262A27',

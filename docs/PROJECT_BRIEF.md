@@ -21,15 +21,21 @@ section 5 are a starting point that can change during implementation.
   to be the real name) **and an avatar picture**, nothing else.
   When creating a profile, the parent **picks the avatar from a set of animal avatars**
   (idea from 2026-11-07).
-  - **Planned now, in phase 1 (decided 2026-11-30, not built yet):** switching profiles is
+  - **Built in phase 1 (decided 2026-11-30, built 2026-12-19):** switching profiles is
     pulled forward from phase 2, so the app can be tested on two children with different
     programs before login exists. There are **two fixed profiles** written in the code,
     with no screen for creating or editing profiles:
     - **Miuška** with the cat (`assets/img/avatar-cat.svg`): the daughter, who has her own
-      program (the „vrtulník" exercises).
+      program, the vestibular exercises (`assets/videos/vestibular/`): **all 8 exercises
+      every day**, with the doll's greeting before them and the goodbye after them
+      (decided 2026-12-19).
     - **Tester** with the owl (`assets/img/avatar-owl.svg`, made 2026-11-30): the
-      tester, with the current program. Everything already saved on the device (exercise
-      records and notes) belongs to Tester; Miuška starts empty.
+      tester, with the current program. Only Tester gets the test data
+      (`data/testData.js`); Miuška starts empty.
+    - Data saved before profiles existed is **not moved** to Tester (decided 2026-12-19:
+      it was only test data). It stays unread in the old storage keys.
+    - The profiles are in `data/profiles.js` (`id`, `nickname`, `avatar`, `exercises`,
+      `videos`).
   - Each profile has its own **program** (exercises and videos), its own **exercise
     records** (the calendar and series progress), its own **notes** (with labels from its
     own exercises) and its own list of **things needed** for exercising (see „Co budeme
@@ -90,13 +96,17 @@ Agreed with the user on 2026-11-08 (replaces the earlier „12 series × 7 days"
 
 - **Program = series in a fixed order** (Série 1, Série 2, …). How many series there are
   is not final; it depends on the content from the specialist.
-- **A series = a set of exercises, usually 4.** The family does the same set every day it
+- **A series = a set of exercises, usually 4** (Miuška's program has 8). The family does the same set every day it
   exercises, for a period of **about 30 days**. In real therapy the therapist then reviews
   the progress and assigns the next series.
 - **The parent moves to the next series themselves.** The app never switches on its own,
   not even after 30 days. The 30 days are only a guide, so the parent has time to talk it
   over with the therapist first. Phase 1 has no therapist account, so the switch is a
-  manual step in the app (where it lives is not designed yet, probably „Vaše cesta").
+  manual step in the app. Where it lives is not designed yet; it is **not** on „Vaše
+  cesta" (decided 2026-12-19).
+- **The therapist decides how long a series is** (2026-12-19); about 30 exercises is the
+  usual length. Phase 1 has no therapist account, so the length is a value in the
+  program data, never a number written in a screen.
 - **Switching to the next series deletes all notes** (agreed 2026-11-08), ticked or not:
   the new series brings new exercises, so old notes would only add chaos, and a question
   the parent never asked was probably not important. Before the switch the parent
@@ -140,17 +150,17 @@ and „Hotovo", not Home. Top to bottom:
 
 - **Header:** avatar on the left (switching between child profiles; in phase 1 only a
   placeholder, see „Navigation and headers" in [DESIGN.md](DESIGN.md)), the child's
-  **nickname** in the middle and the three dots on the right. Today the nickname is a
-  fixed placeholder („Miuška"); with the planned profiles (section 1) the avatar and the
-  nickname are those of the chosen profile (Miuška or Tester). The earlier idea of a changing greeting („Dobré odpoledne") was dropped
+  **nickname** in the middle and the three dots on the right. The avatar and the
+  nickname are those of the chosen profile (Miuška or Tester, section 1); a tap on the
+  avatar switches the profile. The earlier idea of a changing greeting („Dobré odpoledne") was dropped
   on 2026-11-08.
 - **„Dnes" card** (first on the screen): heading „Dnes", the line „Série 1 · 3. den · asi 5
   minut" and the wide primary button **„Cvičíme dnes"** with a play icon. This is the main
   action. On the right, level with the heading, a small **calendar-plus icon** opens the
   manual record („Zaznamenat cvičení"). It is the only way into it from the tabs.
 - **„Série 1" card** below it: the heading „Série 1" and, on the right, a link
-  **„Vaše cesta ›"** to an overview of all series (not designed yet). Home shows only the
-  current series, so the program doesn't feel like a long road.
+  **„Vaše cesta ›"** to the whole current series (see „Journey" below). Home shows only
+  one week of it, so the program doesn't feel like a long road.
 - Inside the series card, **7 slim rows**, one per exercise of the series in order
   („1. cvičení", „2. cvičení", …), not per calendar day (see „Manual record" below). No
   pictures: every exercise of a series is the same set of 4 exercises. The rows are split
@@ -179,7 +189,8 @@ and „Hotovo", not Home. Top to bottom:
   becomes the current one on a later date.
 - **Testing reset (development only):** while the app is being built, the tab header has a
   small dark „dev" button with a skull (`components/DevButton.jsx`) that brings back the
-  test state: it deletes the saved exercise records and notes and reopens the tabs, so
+  test state of Tester (it is shown only for Tester, who has the test data): it
+  deletes Tester's saved exercise records and notes and reopens the tabs, so
   the cycle can be run through again and again. The test data is all in
   `data/testData.js`: two exercise records that always stay (never saved) and three notes
   that are saved on the first start and again after the reset, so Home, „Kalendář" and
@@ -190,7 +201,6 @@ and „Hotovo", not Home. Top to bottom:
   exercise (the player lets the parent skip exercises).
 - One icon never has two meanings across the app: the pencil means notes, the plus means
   "add something". That's why the manual record uses the calendar-plus icon, not a pencil.
-- Later: the „Vaše cesta" screen, including how the parent moves to the next series.
 - **Menu:** a **bottom tab bar** with 4 tabs: **Domů · Kalendář · Poznámky · Průvodce**,
   shaped as a floating bar with rounded corners and icons only; the active tab shows its label (look in
   [DESIGN.md](DESIGN.md), „Navigation and headers"). The exercise library is not a tab; it
@@ -202,6 +212,28 @@ and „Hotovo", not Home. Top to bottom:
   „Nastavení" (see below). On the left of the header is the avatar (the cat).
 - The welcome screen and the exercise player do not show the tab bar.
 
+### Journey — „Vaše cesta" (agreed 2026-12-19, not built yet)
+
+The **whole current series at once**, opened from the series card on Home: Home shows one
+week, „Vaše cesta" shows all of it (about 30 circles). It is only a picture of where the
+family is: nothing on it can be tapped, it isn't an overview of all series and it has no
+step to the next series. Look in [DESIGN.md](DESIGN.md), „Journey screen".
+
+- At the top „Série 1" and „12. cvičení z 30". Below it a winding path of circles, one per
+  exercise of the series in order, the same as the rows on Home (not calendar days). The
+  states match Home: done, „dnes", upcoming.
+- The screen opens scrolled to the current exercise.
+- **A plant grows along the path.** After every 7 exercises there is its next stage:
+  seed (1st week), sprout (2nd), small plant (3rd), shrub (4th). The **tree** comes only
+  at the end of the series. A stage gets its colors once its 7 exercises are done, the
+  tree after the last exercise; until then they are pale.
+- A week here means 7 exercises, not 7 calendar days. Missed days take nothing away and
+  the plant never wilts. An incomplete last week (exercises 29 and 30) has no stage of its
+  own, the tree stands there instead.
+- The number of circles follows the length of the series, so the tree always stands at
+  its end.
+- No points, percentages or streaks (section 3): the plant only shows exercised days.
+
 ### Getting ready — „Co budeme potřebovat" (planned 2026-11-30, not built yet)
 
 A short game for the **child** between „Začít cvičení" and the exercises: the child
@@ -210,7 +242,7 @@ app; only the list of things differs by program (each profile has its own, see
 section 1). The flow:
 
 1. „Začít cvičení" on Home.
-2. **Greeting video:** the guide girl (the doll, `assets/videos/reference-character.jpg`)
+2. **Greeting video:** the guide girl (the doll, `assets/videos/nvs/reference-character.jpg`)
    says hello. The greeting moves here, out of the player's video list.
 3. **„Co budeme potřebovat":** at the top a video in which the doll names today's things
    („Dnes ke cvičení budeme potřebovat…"); no speech bubble and no text to read, because
@@ -525,8 +557,8 @@ in detail: [SETTINGS_PLAN.md](SETTINGS_PLAN.md).
   - **Zpětná vazba** — opens the phone's e-mail app (`mailto:`, no backend) with the
     subject and the app version filled in.
   - **Vzhled** — „Světlý", „Tmavý", „Podle systému" on its own screen.
-  - **Smazat data** — deletes the exercise records and notes after a confirmation on its
-    own screen. Replaces the development skull button before release.
+  - **Smazat data** — deletes the exercise records and notes **of the chosen profile**
+    (the other profiles stay, decided 2026-12-19) after a confirmation on its own screen. Replaces the development skull button before release.
   - **O aplikaci** — a screen with the logo, the version, a few short sentences (what the
     app is, the data stay in the phone) and a link to the project website. No terms of
     use and no privacy policy for now; Google Play will need a privacy-policy link before
@@ -553,13 +585,15 @@ below (series, day, exercise, status) replaces it when the manual record is buil
   time.
 - **Account (family)** (phase 2): e-mail and password. Settings and records sync to it.
 - **Child profile:** nickname and avatar picture only. Exercise records, notes and
-  program progress belong to a profile. Planned for phase 1 (section 1): two fixed
-  profiles in `data/`, each pointing to its program; the chosen profile is remembered on
-  the device.
+  program progress belong to a profile. Phase 1 (section 1): two fixed profiles in
+  `data/profiles.js`, each with its program; the chosen profile's id is remembered on
+  the device. Each profile has its own storage keys (`exerciseRecords-<id>`,
+  `notes-<id>`).
 - **Things needed:** per program, a list of things for „Co budeme potřebovat" (name and
   picture).
 - **Program:** series in a fixed order. Each series has a set of exercises (usually 4)
-  and a guide length of about 30 days.
+  and a length (the number of exercise days, usually 30) set by the therapist; in phase 1
+  it is a value in `data/`.
 - **Current series:** which series the parent has chosen and the date they started it.
 - **Exercise:** id, name, short description, video (a bundled asset in phase 1 and a URL in
   phase 2), instructions for the parent,
@@ -618,17 +652,26 @@ are placeholders from Pexels (author Ivan S) and will be replaced.
 ## 8. Open questions and known inconsistencies
 
 - **Profiles and „Co budeme potřebovat" (planned 2026-11-30), still open:**
-  - Which of the 10 „vrtulník" exercises Miuška does each day (the program has 4 per
-    day).
   - The list of things needed for each program, and whether the pictures are drawn or
     photographed.
   - The doll videos (greeting, „Co budeme potřebovat" for each program, „Pojďme
     cvičit") are made by the user; until then a still picture of the doll.
-  - The „vrtulník" originals are landscape 1920×1080. A plain 9:16 crop cuts the child
-    off (they lie down and roll sideways). Two options were shown: the whole video on a
-    blurred copy of itself, or the same slightly zoomed in. Not chosen yet.
-  - The „vrtulník" videos show the child's face: fine for testing at home, consent is
-    needed before anyone else gets the app.
+  - Miuška's 8 vestibular videos are already portrait 720×1280 (the user cropped
+    them), but together about 78 MB, about twice the 2–3 MB per 30 s target (section 7).
+    Compress them at the end, with the other videos.
+  - The vestibular videos show the child's face: fine for testing at home, consent is
+    needed before anyone else gets the app. The GitHub repository is public, so
+    the videos in `assets/videos/vestibular/` are in `.gitignore` (2026-12-19; the empty
+    folder stays in git with a `.gitkeep`). They stay only on the user's disk and play in
+    Expo Go. `data/profiles.js` finds them with `require.context`, so a copy from GitHub
+    (e.g. for mentors) still starts: there Miuška plays Tester's videos instead. An EAS
+    build gets only what git keeps, so an APK has no Miuška videos either; before an APK
+    with her program, decide how (e.g. an `.easignore` that lets the videos into the
+    private build).
+  - Miuška has 8 exercises, so the notes panel in „Kalendář" has 9 label chips. On a
+    small phone with the keyboard open they wrap into about 5 rows and hide the notes.
+    Options: the chips in one row that scrolls sideways, or no keyboard until the parent
+    taps the field. To decide together with the notes keyboard fix.
 
 - **Colors are not final.** See [DESIGN.md](DESIGN.md).
 - Exercise detail, reflex guide chapters and „Na co si dát pozor" contain placeholder or
@@ -638,8 +681,12 @@ are placeholders from Pexels (author Ivan S) and will be replaced.
   „Cvičení a deník reflexů", is just a copy of the welcome screen.
 - Some Stitch screens have leftover English or unaccented labels („Auth Login",
   „Exercise Calendar", „Zaznam Cviceni").
-- „Vaše cesta" (all series, and the step to the next series) is still to design. The
+- Where the parent moves to the next series is still to design (not on „Vaše cesta"). The
   separate series detail screen was dropped.
+- „Vaše cesta", still open: which stages a series longer or shorter than about 30
+  exercises shows (proposal for a longer one: the shrub blooms more each week), and what
+  the path shows when the family goes on after the set length (proposal: more circles
+  after the tree).
 - Colors on Home: green means „today" there, while in „Kalendář" the same soft green
   means „exercised". Chosen on purpose; revisit if parents find it confusing.
 - Bundled videos increase the app size. See the limits in section 7 and check them once

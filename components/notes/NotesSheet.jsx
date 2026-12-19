@@ -16,7 +16,6 @@ import { useColors, spacing, typography, radius } from '../../constants/theme'
 import ThemedText from '../ui/ThemedText'
 import NoteField from './NoteField'
 import { useEffect, useState } from 'react'
-import { seriesExercises } from '../../data/seriesExercises'
 import useBlurOnKeyboardHide from '../../hooks/useBlurOnKeyboardHide'
 
 // Room for the grab handle, header, a one-line field (48) and gaps when the keyboard
@@ -24,12 +23,21 @@ import useBlurOnKeyboardHide from '../../hooks/useBlurOnKeyboardHide'
 const RESERVED_HEIGHT = 200
 const ONE_LINE_FIELD = 48
 
-const NotesSheet = ({ ref, dateLabel, notes, onAdd, onDelete, onUpdate }) => {
+// exercises: the chosen profile's exercises, used as note labels
+const NotesSheet = ({
+  ref,
+  dateLabel,
+  notes,
+  exercises,
+  onAdd,
+  onDelete,
+  onUpdate,
+}) => {
   const palette = useColors()
   const insets = useSafeAreaInsets()
   // The back button hides the keyboard: end an edit (it saves) too
   useBlurOnKeyboardHide()
-  const labels = ['Obecně', ...seriesExercises]
+  const labels = ['Obecně', ...exercises]
   const [selectedLabel, setSelectedLabel] = useState('Obecně')
   const [texts, setTexts] = useState({})
   const notesOf = (label) =>
